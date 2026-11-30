@@ -9,7 +9,8 @@
       정렬 = 홈에 많이 보일 게임 먼저: 스토어 차트 순위(두 스토어 중 높은 쪽) → 설치 수 많은 순
       맨 윗줄은 채우는 방법 안내(# 로 시작, 가져올 때 건너뜀), 그다음 줄이 열 이름
       열: id, name, developer, description(스토어 설명 앞 200자), current_tags, suggested_tags(빈칸), checked(빈칸)
-  python scripts/tag_review.py --import [--dry-run] [--source ai]  CSV에서 checked를 채운 줄만 반영
+  python scripts/tag_review.py --import [--dry-run] [--source ai] [--file data/다른.csv]  CSV에서 checked를 채운 줄만 반영
+      --file: 기본 data/tag_review.csv 대신 다른 CSV (C17: AI 초안 2차 data/tag_review_batch2.csv). 모르는 열(확신·메모)은 무시
       --source: 태그를 누가 붙였나 → games.tag_source (기본 human = 사람이 검수, ai = AI 초안을 확신도 기준으로 승인, C12-j)
       checked가 1·y·yes·o·true·v 중 하나인 줄:
         suggested_tags가 있으면 → 게임 태그를 그것으로 통째로 바꿈 (장르 정확히 1개 필요)
@@ -201,6 +202,7 @@ def main(argv=None):
     parser.add_argument("--dry-run", action="store_true", help="--import: 바꾸지 않고 결과만")
     parser.add_argument("--top", type=int, help="--export: 앞(홈에 많이 보일 게임)에서 N개만")
     parser.add_argument("--source", choices=("human", "ai"), default="human", help="--import: 태그를 누가 붙였나")
+    parser.add_argument("--file", type=Path, default=CSV_PATH, help=f"--import: 가져올 CSV (기본 {CSV_PATH.name})")
     args = parser.parse_args(argv)
     with get_connection(DB_PATH) as conn:
         if args.export:
@@ -215,7 +217,7 @@ def main(argv=None):
         elif args.tag_list:
             print(f"태그 {write_tag_list(conn)}개 → {TAG_LIST_PATH}")
         elif args.import_:
-            report = import_csv(conn, dry_run=args.dry_run, source=args.source)
+            report = import_csv(conn, path=args.file, dry_run=args.dry_run, source=args.source)
             print(f"태그 바꿈 {len(report['changed'])} · 검수 표시만 {len(report['checked_only'])} · 건너뜀 {len(report['skipped'])}"
                   + (" (dry-run: DB 안 바꿈)" if args.dry_run else ""))
             for game_id, reason in report["skipped"]:

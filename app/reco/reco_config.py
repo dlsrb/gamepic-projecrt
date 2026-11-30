@@ -45,9 +45,15 @@ MATCH_MAX = 99
 MATCH_MIN_TAGS = 4
 # 홈 슬라이드의 기준(min_match) 통과 칸에는 태그가 이보다 적은 게임을 넣지 않는다 (C8-a). 대체 동작·탐색 칸은 상관없음
 HOME_MIN_TAGS = 4
-# 홈 "설문 맞춤 추천" (C17): 취향 이 % 이상인 게임만, 모자라면 모자란 대로 (탐색·대체 동작·미검수 채우기 없음)
+# 홈 "설문 맞춤 추천" (C17, 11/30 본인 결정): 조건을 통과한 게임 중 취향 HOME_MIN_MATCH% 이상이 HOME_HIGH_MIN_COUNT개 이상이면
+# 그 기준, 아니면 HOME_LOW_MATCH% 기준. HOME_LOW_MATCH% 미만은 어떤 경우에도 안 넣음 (탐색·대체 동작·미검수 채우기 없음, 모자라면 모자란 대로)
 HOME_MIN_MATCH = 80
-HOME_TAG_SOURCES = ("human", "ai")   # 이 칸엔 태그가 검수된 게임만 (태그 적은 미검수 게임의 % 부풀림 방지)
+HOME_LOW_MATCH = 60
+HOME_HIGH_MIN_COUNT = 3
+HOME_TAG_SOURCES = ("human", "ai")   # 태그가 검수된 게임은 이 칸에 들어갈 수 있음
+# 미검수(auto·store)라도 태그 HOME_MIN_TAGS개 이상이고 많이 알려진 게임(설치 수 또는 별점 수)은 허용 (C17, 11/30 본인 결정)
+HOME_UNCHECKED_MIN_INSTALLS = 10_000
+HOME_UNCHECKED_MIN_RATINGS = 100
 HOME_MATCH_LIMIT = 9
 # 홈 "새로 발견하기" (C17, 전 탐색 칸): 인디·신작 중 이 수만큼, 취향 % 표시 없음
 DISCOVER_LIMIT = 6

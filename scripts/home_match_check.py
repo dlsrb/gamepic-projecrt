@@ -2,7 +2,7 @@
 C17 확인용 (읽기만, 임시 사본에서). 결과 표를 출력하고 data/c17_check.json에 저장 (git 제외).
 
   python scripts/home_match_check.py genre   # 세부 장르 → 장르 필터 고치기 전/후: 시뮬 유형(페르소나)별 숨은 취향 일치
-  python scripts/home_match_check.py dist    # 홈 맞춤 칸 바꾸기 전/후: 80% 이상 게임 수, 낮은 %가 들어오던 길
+  python scripts/home_match_check.py dist    # 홈 맞춤 칸 바꾸기 전/후: 80/60 기준 결과, 낮은 %가 들어오던 길
 
 genre: 실제 DB(+ 있으면 big.db) 사본에 유형마다 가상 사용자 1명을 설문 API로 만들고(설문 그룹, 비선호는 유형대로)
        "전" = 장르 필터를 모든 게임으로(GENRE_FILTER_SOURCES=None) + 예전 홈(match, 60%), "후" = 검수 게임만 + 예전 홈,
@@ -111,9 +111,11 @@ def genre_check(src: Path) -> list[dict]:
                        "filter_genres": len(profile.genres), "fallback": fallback,
                        **describe(cards, catalog, p, chosen)}
                 if state == "후":
-                    new_cards, count = new_home(conn, user, catalog)
-                    row["c17"] = {**describe(new_cards, catalog, p, chosen), "eligible": count,
-                                  "eligible_at": eligible_at(conn, user, catalog)}
+                    new_cards, count, threshold = new_home(conn, user, catalog)
+                    row["c17"] = {**describe(new_cards, catalog, p, chosen), "eligible": count, "threshold": threshold,
+                                  "under60": sum(1 for c in new_cards if (c["match"] or 0) < 60),
+                                  "eligible_at": eligible_at(conn, user, catalog),
+                                  "top_match": top_match(catalog, profile)}
                 rows.append(row)
     conn.close()
     return rows
@@ -143,13 +145,21 @@ THRESHOLDS = (60, 70, 80)
 
 
 def eligible_at(conn, user, catalog) -> dict:
-    """새 규칙(검수·태그 4개 이상·채우기 없음)에서 기준 %별 맞춤 칸 게임 수 — 기준을 정할 때 참고"""
+    """새 규칙(믿을 만한 태그·태그 4개 이상·채우기 없음)에서 기준 % 하나만 쓸 때 맞춤 칸 후보 수 — 참고용"""
     from app import services
-    result = {}
-    for t in THRESHOLDS:
-        with mock.patch.object(services, "HOME_MIN_MATCH", t):
-            result[t] = services.home_match(conn, user, catalog, 9)[1]
-    return result
+    profile = services.profile_for(conn, user, catalog)
+    return {t: sum(1 for g in catalog.games if services.home_eligible(catalog, g, profile, t)) for t in THRESHOLDS}
+
+
+def top_match(catalog, profile) -> list[int]:
+    """새 규칙 후보(믿을 만한 태그·태그 4개 이상·거르기 통과) 중 취향 % 상위 3개 — 80%에 얼마나 가까운지"""
+    from app import services
+    from app.reco.recommender import game_features
+    from app.reco.reco_config import HOME_MIN_TAGS
+    values = [services.match_percent(g, profile) for g in catalog.games
+              if services.home_trusted(catalog.rows[g["id"]]) and len(game_features(g)) >= HOME_MIN_TAGS
+              and services.passes_filter(g, profile)]
+    return sorted(values, reverse=True)[:3]
 
 
 def bucket(n: int) -> str:
@@ -169,7 +179,7 @@ def dist_check(label: str, user_ids: list[tuple[str, str | None]]) -> list[dict]
             cards, fallback = old_home(conn, user, catalog)
             before = classify_old(cards, fallback, catalog)
         catalog = services.Catalog(conn)
-        new_cards, count = new_home(conn, user, catalog)
+        new_cards, count, threshold = new_home(conn, user, catalog)
         profile = services.profile_for(conn, user, catalog)
         loose = sum(1 for g in catalog.games if services.passes_filter(g, profile)
                     and services.match_percent(g, profile) >= 80 and not services.home_eligible(catalog, g, profile))
@@ -178,8 +188,10 @@ def dist_check(label: str, user_ids: list[tuple[str, str | None]]) -> list[dict]
                        and services.match_percent(g, profile) >= 80]
         rows.append({"set": label, "persona": persona or "실제 사용자", "group": user["exp_group"],
                      "before_cards": len(cards), "before_under80": sum(v for k, v in before.items() if k.endswith("<80")),
-                     "before_paths": dict(before), "eligible80": count, "bucket": bucket(count),
+                     "before_paths": dict(before), "eligible": count, "threshold": threshold,
+                     "bucket": bucket(len(new_cards)),
                      "after_cards": len(new_cards), "after_under80": sum(1 for c in new_cards if (c["match"] or 0) < 80),
+                     "after_under60": sum(1 for c in new_cards if (c["match"] or 0) < 60),
                      "excluded_80_unchecked_or_few_tags": loose, "eligible_at": eligible_at(conn, user, catalog), "unchecked_over80_examples": unchecked80[:5]})
     conn.close()
     return rows
@@ -228,7 +240,18 @@ def main():
                     ids += [[uid, key] for (uid,) in ro.execute(
                         "SELECT user_id FROM sim_users WHERE persona = ? ORDER BY rowid LIMIT 3", (key,))]
                 ro.close()
-                rows += child("dist-one", copy_db(sim, tmp, "sim.db"), json.dumps(ids), "sim.db")
+                sim_copy = copy_db(sim, tmp, "sim.db")
+                batch = DATA / "tag_review_batch2.csv"
+                if batch.exists():  # C17: 실제 DB에 넣은 AI 초안 2차를 사본에도 (sim.db는 C14 때 태그라서)
+                    sys.path.insert(0, str(BASE_DIR))
+                    from scripts import tag_review
+                    conn = sqlite3.connect(sim_copy)
+                    conn.row_factory = sqlite3.Row
+                    report = tag_review.import_csv(conn, path=batch, source="ai")
+                    conn.close()
+                    print(f"sim.db 사본에 AI 초안 2차: 태그 바꿈 {len(report['changed'])}, 건너뜀 {len(report['skipped'])}",
+                          file=sys.stderr)
+                rows += child("dist-one", sim_copy, json.dumps(ids), "sim.db")
             real = DATA / "gamepick.db"
             ro = sqlite3.connect(f"{real.as_uri()}?mode=ro", uri=True)
             ids = [[uid, None] for (uid,) in ro.execute(

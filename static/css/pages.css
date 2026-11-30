@@ -21,6 +21,9 @@
 /* 홈 맞춤 칸이 비었을 때 (C17): 안내 + 인기 랭킹 링크 */
 .match-empty { padding: 4px 0 8px; }
 .match-empty__link { min-height: 40px; font-size: 14px; }
+/* 홈 맞춤 칸 제목 옆 지금 기준 (C17: 취향 80% 이상 / 60% 이상) */
+.section__head--start { justify-content: flex-start; gap: 8px; }
+.section__level { font-size: 12px; font-weight: 600; color: var(--text-muted); padding: 2px 8px; border: 1px solid var(--line); border-radius: var(--radius-pill); }
 @media (prefers-reduced-motion: reduce) { .slider__dot::before { transition: none; } }
 /* 상세 댓글 (C8-c). 본문은 textContent + pre-wrap (줄바꿈만 살리고 HTML로 넣지 않음) */
 .btn--small { min-height: 36px; padding: 0 14px; font-size: 14px; }

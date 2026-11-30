@@ -11,7 +11,8 @@ import sqlite3
 from app import config
 from app.reco import repository as repo
 from app.reco.reco_config import (
-    CHECKED_MIN_CANDIDATES, EXPLORE_POOL, EXPLORE_RATIO, FILL_SCORE_STEP, HOME_MIN_MATCH, HOME_MIN_TAGS, HOME_TAG_SOURCES,
+    CHECKED_MIN_CANDIDATES, EXPLORE_POOL, EXPLORE_RATIO, FILL_SCORE_STEP, HOME_HIGH_MIN_COUNT, HOME_LOW_MATCH, HOME_MIN_MATCH, HOME_MIN_TAGS, HOME_TAG_SOURCES,
+    HOME_UNCHECKED_MIN_INSTALLS, HOME_UNCHECKED_MIN_RATINGS,
 )
 from app.reco.recommender import (
     FEATURE_FIELDS, UserProfile, build_profile, game_features, label_of, match_percent, passes_filter, reasons,
@@ -249,25 +250,45 @@ def match_feed(conn: sqlite3.Connection, user: sqlite3.Row, catalog: Catalog, k:
 
 
 # ---------- 홈 "설문 맞춤 추천" · "새로 발견하기" (C17) ----------
-def home_eligible(catalog: Catalog, game: dict, profile: UserProfile) -> bool:
-    """홈 맞춤 칸에 들어갈 수 있는 게임: 태그 검수(human·ai) + 태그 HOME_MIN_TAGS개 이상 + 후보 거르기 통과 + 취향 HOME_MIN_MATCH% 이상.
-    태그가 적은 미검수 게임은 하나만 맞아도 %가 부풀어서 뺌 (C17-2)"""
-    return (catalog.rows[game["id"]]["tag_source"] in HOME_TAG_SOURCES
+def home_trusted(row) -> bool:
+    """홈 맞춤 칸에 넣을 만큼 태그를 믿을 수 있는 게임 (C17): 태그 검수(human·ai), 또는 미검수라도 많이 알려진 게임
+    (설치 수 HOME_UNCHECKED_MIN_INSTALLS 이상 또는 별점 수 HOME_UNCHECKED_MIN_RATINGS 이상). 태그 수 조건은 home_eligible에서"""
+    return (row["tag_source"] in HOME_TAG_SOURCES
+            or (row["installs"] or 0) >= HOME_UNCHECKED_MIN_INSTALLS
+            or (row["store_rating_count"] or 0) >= HOME_UNCHECKED_MIN_RATINGS)
+
+
+def home_eligible(catalog: Catalog, game: dict, profile: UserProfile, threshold: int = HOME_LOW_MATCH) -> bool:
+    """홈 맞춤 칸에 들어갈 수 있는 게임: 믿을 만한 태그(home_trusted) + 태그 HOME_MIN_TAGS개 이상 + 후보 거르기 통과
+    + 취향 threshold% 이상. 태그가 적은 무명 미검수 게임은 하나만 맞아도 %가 부풀어서 뺌 (C17-2)"""
+    return (home_trusted(catalog.rows[game["id"]])
             and len(game_features(game)) >= HOME_MIN_TAGS
             and passes_filter(game, profile)
-            and match_percent(game, profile) >= HOME_MIN_MATCH)
+            and match_percent(game, profile) >= threshold)
 
 
-def home_match(conn: sqlite3.Connection, user: sqlite3.Row, catalog: Catalog, k: int) -> tuple[list[dict], int]:
-    """(카드, 기준을 넘는 게임 수). 취향 HOME_MIN_MATCH% 이상만 — 탐색·대체 동작·미검수 채우기 없음, 모자라면 모자란 대로 (C17-1).
-    순서: 엔진 점수 순 (random 그룹은 지금처럼 무작위)"""
+def home_threshold(catalog: Catalog, profile: UserProfile) -> tuple[int, list[dict]]:
+    """(이번에 쓸 기준 %, 그 기준을 넘는 게임). 높은 기준(HOME_MIN_MATCH)을 넘는 게임이 HOME_HIGH_MIN_COUNT개 이상이면
+    높은 기준, 아니면 낮은 기준(HOME_LOW_MATCH). 낮은 기준 미만은 어느 쪽이든 안 들어감 (C17)"""
+    low = [(g, match_percent(g, profile)) for g in catalog.games if home_eligible(catalog, g, profile, HOME_LOW_MATCH)]
+    high = [g for g, percent in low if percent >= HOME_MIN_MATCH]
+    if len(high) >= HOME_HIGH_MIN_COUNT:
+        return HOME_MIN_MATCH, high
+    return HOME_LOW_MATCH, [g for g, _ in low]
+
+
+def home_match(conn: sqlite3.Connection, user: sqlite3.Row, catalog: Catalog,
+               k: int) -> tuple[list[dict], int, int]:
+    """(카드, 기준을 넘는 게임 수, 쓴 기준 %). 80/60 기준(home_threshold) — 탐색·대체 동작·미검수 채우기 없음,
+    모자라면 모자란 대로 (C17). 순서: 엔진 점수 순 (random 그룹은 지금처럼 무작위)"""
     profile = profile_for(conn, user, catalog)
-    passed = [g for g in catalog.games if home_eligible(catalog, g, profile)]
+    threshold, passed = home_threshold(catalog, profile)
     if user["exp_group"] == "random":
         picked = random.sample(passed, min(k, len(passed)))
     else:
         picked = sorted(passed, key=lambda g: -score(g, profile))[:k]
-    return [card(catalog, g, profile, slot="추천", reasons=reasons(g, profile)) for g in picked], len(passed)
+    cards = [card(catalog, g, profile, slot="추천", reasons=reasons(g, profile)) for g in picked]
+    return cards, len(passed), threshold
 
 
 def discover_feed(conn: sqlite3.Connection, user: sqlite3.Row, catalog: Catalog, k: int,
