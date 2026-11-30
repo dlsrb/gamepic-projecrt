@@ -2,7 +2,8 @@
 // 상단바(← 로고 / 추천 버튼) → 게임 카드(누르면 스토어, 아래 부합도) + 이름·순위·키워드 4개 → 영상 → 게임 소개
 // → 별점·리뷰 → 댓글(C8-c) → 비슷한 게임 → 리뷰 데이터 분석(맨 아래) / 하단 메뉴(강조 없음)
 import {
-  api, badgeRow, bottomNav, el, emptyState, gameGrid, lineIcon, matchBadge, pages, tagChip, textOr, thumbnail, toast, topBar,
+  api, badgeRow, bottomNav, el, emptyState, gameGrid, lineIcon, matchBadge, NOT_FOR_ME, notForMe, pages, tagChip, textOr,
+  thumbnail, toast, topBar,
 } from "/static/js/common.js";
 import { missingStoreMessage, storeTarget, storeUrl } from "/static/js/store.js";
 
@@ -35,6 +36,34 @@ function likeButton(game) {
         : await api("/api/reactions", { method: "POST", body: { game_id: game.id, type: "like" } });
       Object.assign(game, { like_count: result.like_count, liked: result.liked });
       render();
+    } finally {
+      button.disabled = false;
+    }
+  });
+  render();
+  return button;
+}
+
+// ---------- 취향 아니에요 (C17-b, 서버의 관심 없음 반응) ----------
+// 누르면 표시 + "되돌리기" 알림 5초, 표시된 상태에서 다시 누르면 취소
+function notForMeButton(game) {
+  const button = el("button", { type: "button", class: "btn btn--ghost btn--small detail-notforme" });
+  const render = () => {
+    button.replaceChildren(lineIcon("eyeOff", { size: 14 }), game.disliked ? `${NOT_FOR_ME} (표시함)` : NOT_FOR_ME);
+    button.classList.toggle("is-active", game.disliked);
+    button.setAttribute("aria-pressed", String(game.disliked));
+  };
+  const set = (value) => { game.disliked = value; render(); };
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    try {
+      if (game.disliked) {
+        await api(`/api/reactions/dislike/${encodeURIComponent(game.id)}`, { method: "DELETE" });
+        set(false);
+        toast("취향 아님 표시를 취소했어요");
+      } else {
+        await notForMe(game, { onRemove: () => set(true), onRestore: () => set(false) });
+      }
     } finally {
       button.disabled = false;
     }
@@ -87,7 +116,8 @@ function head(game) {
       el("span", { class: "chip detail-rank" }, game.rank ? `추천 순위 ${game.rank}위` : "순위 없음"),
       el("div", { class: "chips" }, keywords.map((k) => tagChip(k))),
       badgeRow(game.badges, { max: 4 }),  // 자동 배지 신작·인기·급상승·인디 (C12-e, 예전 "인디" 칩 대신)
-      game.reasons.length ? el("p", { class: "detail-reasons" }, `내 취향과 맞는 점: ${game.reasons.join(", ")}`) : null));
+      game.reasons.length ? el("p", { class: "detail-reasons" }, `내 취향과 맞는 점: ${game.reasons.join(", ")}`) : null,
+      notForMeButton(game)));
 }
 
 function videoSection(game) {

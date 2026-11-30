@@ -12,6 +12,14 @@
 실행: python scripts/simulate_users.py --users 300 --seed 42 --days 14 [--force]
       → data/sim.db, data/sim_metrics.json(숫자 원본), docs/sim_report.md(보고서)
       python scripts/simulate_users.py --report-only   숫자 원본으로 보고서만 다시 (docs/sim_notes.md 고친 뒤)
+
+C17-b·C18부터 홈은 실제 화면과 같게 /api/feed?section=home (맞춤 칸 80/60 + 새로 발견하기)을 보고,
+홈 카드의 "취향 아니에요"(관심 없음)를 누르는 행동이 있음. 예전 C14 숫자와는 홈 경로가 달라 직접 비교 안 됨.
+
+C18 페르소나 (--persona): 사람마다 하루 플레이 시간·좋아하는/싫어하는 장르·숨은 태그를 규칙으로 만들어 행동에 반영
+      python scripts/simulate_users.py --persona --users 300 --seed 42 --days 14 --out data/sim_persona.db \
+          --metrics data/sim_persona_metrics.json --report data/sim_persona_report.md --personas-csv docs/sim_personas.csv
+      → 비교 보고서는 python scripts/persona_report.py (docs/persona_report.md)
 """
 import argparse
 import json
@@ -42,6 +50,27 @@ OTHER_OPEN_P = 0.2                           # 이달의 게임·랭킹에서 �
 NONE_DISLIKE_P = 0.2                         # 설문 4번 "딱히 없어요"
 OPTIONAL_ANSWER_P = 0.5                      # 선택 문항에 답할 확률
 BADGE_WORDS = ["인디", "신작", "급상승", "인기"]
+# 홈 카드 "취향 아니에요"(C17-b): 상세를 안 연 카드에서 누를 확률 (숨은 비선호 있음 / 숨은 취향과 안 겹침 / 겹침)
+DISMISS_P = {"bad": 0.35, "none": 0.12, "hit": 0.02}
+DISMISS_GENRE_P = 0.5                        # 페르소나: 싫어하는 장르 게임 카드
+
+# ---------- C18 페르소나 (--persona) ----------
+GENRES = ["RPG", "액션", "어드벤처", "캐주얼", "퍼즐", "시뮬레이션", "전략", "슈팅"]
+PLAY_TIMES = [0.5, 1, 2, 3, 5]               # 하루 플레이 시간 (5 = 5시간 이상)
+PLAY_TIME_WEIGHTS = {                        # 유형별 플레이 시간 분포 (가벼운 유형은 짧게, 깊은 유형은 길게)
+    "default": [20, 30, 25, 15, 10],
+    "short": [35, 30, 20, 10, 5],            # 퍼즐·힐링, 캐주얼, 방치형
+    "long": [10, 20, 30, 25, 15],            # RPG 수집러, 넓은 취향, 전략
+}
+SHORT_TYPES, LONG_TYPES = {"puzzle_healing", "casual", "idle"}, {"rpg_collector", "broad", "strategy"}
+SHORT_TAGS = {"play:짧은플레이", "subgenre:방치형RPG", "play:오프라인"}     # 짧게 하는 사람이 끌리는 태그
+LONG_TAGS = {"subgenre:MMORPG", "play:오픈월드", "mood:스토리중심"}         # 길게 하는 사람이 끌리는 태그
+VISITS_BY_TIME = {0.5: (1, 4), 1: (2, 6), 2: (3, 8), 3: (4, 10), 5: (6, 12)}  # 14일 동안 방문 수
+OPENS_BY_TIME = {0.5: (1, 1), 1: (1, 2), 2: (1, 3), 3: (2, 3), 5: (2, 4)}      # 방문당 상세 열람 수
+CONCEAL_P = 0.2                              # 싫어하는 장르를 설문에 안 밝히는 사람 비율
+EXTRA_GENRE_P = 0.3                          # 좋아하는/싫어하는 장르를 하나 더
+TAG_VARY_P = 0.3                             # 숨은 태그 하나 빼기·더하기 (사람마다 조금씩 다르게)
+DISLIKE_GENRE_NO_P = 0.6                     # 싫어하는 장르 게임 상세를 열면 관심 없음 확률
 
 # ---------- 페르소나 (취향 유형) ----------
 # q3·q4·q6 = 설문에 밝히는 것, hidden_* = 숨은 진짜 취향 (반응 확률은 이걸로 → 엔진이 맞혔는지 따로 봄)
@@ -96,6 +125,74 @@ NEGATIVE = ["{tag}는 제 취향이 아니었어요", "과금 유도가 좀 있�
             "광고가 자주 나와요", "{tag} 쪽을 기대했는데 아쉬웠어요"]
 
 
+# ---------- C18 페르소나 만들기 ----------
+def _genres_of(tags) -> list[str]:
+    return sorted(t.split(":", 1)[1] for t in tags if t.startswith("genre:"))
+
+
+def _rest(tags) -> set[str]:
+    return {t for t in tags if not t.startswith("genre:")}
+
+
+def time_label(hours: float) -> str:
+    return "하루 30분" if hours == 0.5 else ("하루 5시간 이상" if hours >= 5 else f"하루 {hours:g}시간")
+
+
+def make_persona(index: int, base: dict, rng: random.Random) -> dict:
+    """C14 유형(base)을 물려받아 한 사람의 페르소나를 규칙으로 만든다. 이름 없이 sim-0001 같은 id만"""
+    weights = PLAY_TIME_WEIGHTS["short" if base["key"] in SHORT_TYPES else
+                                "long" if base["key"] in LONG_TYPES else "default"]
+    play_time = rng.choices(PLAY_TIMES, weights=weights)[0]
+    # 좋아하는 장르 1~3개: 유형의 장르(최대 2) + 가끔 하나 더. 유형에 장르가 없으면 무작위 1개
+    likes = _genres_of(base["hidden_like"])[:2] or [rng.choice(GENRES)]
+    base_bad = [g for g in _genres_of(base["hidden_dislike"]) + _genres_of(base["q4"]) if g not in likes]
+    if len(likes) < 3 and rng.random() < EXTRA_GENRE_P:
+        extra = [g for g in GENRES if g not in likes and g not in base_bad]
+        likes.append(rng.choice(extra))
+    # 싫어하는 장르 0~2개 (좋아하는 장르와 안 겹침)
+    dislikes = list(dict.fromkeys(base_bad))[:2]
+    if len(dislikes) < 2 and rng.random() < EXTRA_GENRE_P:
+        extra = [g for g in GENRES if g not in likes and g not in dislikes]
+        dislikes.append(rng.choice(extra))
+    # 숨은 태그 (장르 밖): 유형 것에서 조금씩 다르게
+    pool = sorted(set().union(*(_rest(x["hidden_like"]) for x in PERSONAS)))
+    like_tags, bad_tags = sorted(_rest(base["hidden_like"])), sorted(_rest(base["hidden_dislike"]))
+    if len(like_tags) > 1 and rng.random() < TAG_VARY_P:
+        like_tags.remove(rng.choice(like_tags))
+    if rng.random() < TAG_VARY_P:
+        options = [t for t in pool if t not in like_tags and t not in bad_tags]
+        like_tags.append(rng.choice(options))
+    if bad_tags and rng.random() < TAG_VARY_P:
+        bad_tags.remove(rng.choice(bad_tags))
+    time_tags = SHORT_TAGS if play_time <= 1 else LONG_TAGS if play_time >= 3 else set()
+    time_tags = {t for t in time_tags if t not in bad_tags}
+    # 설문: 3번 = 좋아하는 장르 + 유형의 장르 밖 답 (최소 2개), 4번 = 밝힌 싫어하는 장르 + 유형의 장르 밖 답
+    q3_rest = [v for v in base["q3"] if not v.startswith("genre:")]
+    if len(likes) + len(q3_rest) < 2:
+        q3_rest += [t for t in sorted(like_tags) if t.split(":")[0] in ("subgenre", "play", "mood")
+                    and t not in q3_rest][:2 - len(likes) - len(q3_rest)]
+    if len(likes) + len(q3_rest) < 2:   # 그래도 모자라면 좋아하는 장르를 하나 더 (유형의 설문 장르 먼저)
+        options = [g for g in _genres_of(base["q3"]) if g not in likes and g not in dislikes] or                   [g for g in GENRES if g not in likes and g not in dislikes]
+        likes.append(options[0] if options[0] in _genres_of(base["q3"]) else rng.choice(options))
+    q3 = [f"genre:{g}" for g in likes] + q3_rest
+    hidden_like = {f"genre:{g}" for g in likes} | set(like_tags) | time_tags
+    hidden_dislike = {f"genre:{g}" for g in dislikes} | set(bad_tags)
+    concealed = list(dislikes) if dislikes and rng.random() < CONCEAL_P else []
+    q4 = [f"genre:{g}" for g in dislikes if g not in concealed] + [v for v in base["q4"] if not v.startswith("genre:")]
+    pid = f"sim-{index + 1:04d}"
+    bm = {"no_ads": "광고 싫어함", "no_gacha": "가챠 싫어함", "no_both": "광고·가챠 싫어함"}.get(base["q6"])
+    text = [time_label(play_time), f"{'·'.join(likes)} 좋아함"]
+    if dislikes:
+        text.append(f"{'·'.join(dislikes)} 싫어함" + (" (설문엔 안 밝힘)" if concealed else ""))
+    if bm:
+        text.append(bm)
+    return {**base, "pid": pid, "type": base["key"], "play_time": play_time,
+            "likes_genres": likes, "dislikes_genres": dislikes, "concealed": concealed,
+            "likes_tags": sorted(like_tags), "dislikes_tags": sorted(bad_tags), "time_tags": sorted(time_tags),
+            "hidden_like": hidden_like, "hidden_dislike": hidden_dislike, "q3": q3, "q4": q4,
+            "persona_text": ", ".join(text)}
+
+
 # ---------- 준비 ----------
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description="가상 사용자 시뮬레이션 (sim.db에서만)")
@@ -110,6 +207,9 @@ def parse_args(argv=None):
     parser.add_argument("--db", type=Path,
                         help="규모 실험(C16): 이미 만든 실험 DB(예: data/big.db)에서 바로 시뮬. 처음엔 <이름>_base.db로 백업해 두고, "
                              "다시 돌리면(--force) 그 백업에서 시작. 숫자·보고서는 data/<이름>_metrics.json·data/<이름>_sim_report.md")
+    parser.add_argument("--persona", action="store_true",
+                        help="C18: 사람마다 플레이 시간·좋아하는/싫어하는 장르·숨은 태그를 만들어 행동에 반영")
+    parser.add_argument("--personas-csv", type=Path, help="--persona: 페르소나 전체를 CSV로 (예: docs/sim_personas.csv)")
     parser.add_argument("--no-bench", action="store_true", help="속도 측정 건너뜀 (테스트용)")
     parser.add_argument("--report-only", action="store_true",
                         help="시뮬을 다시 돌리지 않고 --metrics 숫자로 보고서만 다시 씀 (docs/sim_notes.md를 고친 뒤)")
@@ -210,6 +310,8 @@ class Sim:
         self.load_games()
         self.users: list[dict] = []
         self.impressions, self.monthly_seen, self.searches, self.reacted = [], [], [], []
+        self.home_visits = []   # 방문마다 홈 맞춤 칸 장 수·기준 (C17)
+        self.dismissed = Counter()
         self.comments = self.votes = 0
         self.like_attempts = Counter()
 
@@ -247,7 +349,10 @@ class Sim:
             answers["q2_1"] = [rng.choice(sorted(values["q2_1"]))]
         answers["q3"] = [v for v in persona["q3"] if v in values["q3"]]
         q4 = [v for v in persona["q4"] if v in values["q4"]]
-        answers["q4"] = ["none"] if (not q4 or rng.random() < NONE_DISLIKE_P) else q4
+        if self.args.persona:   # C18: 안 밝히는 건 페르소나의 concealed로 정함
+            answers["q4"] = q4 or ["none"]
+        else:
+            answers["q4"] = ["none"] if (not q4 or rng.random() < NONE_DISLIKE_P) else q4
         candidates = [o for o in by_id["q5"]["options"] if not o.get("exclusive")]
         liked = persona["hidden_like"]
         scored = sorted(candidates, key=lambda o: (-len(set(o.get("features", [])) & liked), o["value"]))
@@ -273,11 +378,17 @@ class Sim:
         client = self.client()
         client.post("/api/users")
         uid = self.mark(client, "user", persona["key"])
+        if self.args.persona:
+            self.db.execute("INSERT OR REPLACE INTO sim_personas (pid, user_id, data) VALUES (?, ?, ?)",
+                            (persona["pid"], uid, json.dumps(persona_row(persona), ensure_ascii=False)))
+            self.db.commit()
         answers = self.answers_for(persona, questions)
         response = client.post("/api/survey/answers", json={"answers": answers})
         if response.status_code != 200:
             raise RuntimeError(f"설문 실패 {response.status_code} {response.text} {answers}")
         group = self.db.execute("SELECT exp_group FROM users WHERE id = ?", (uid,)).fetchone()[0]
+        if self.args.persona:
+            persona["group"] = group   # 사람마다 따로 만든 dict (CSV용)
         return {"uid": uid, "client": client, "persona": persona, "group": group, "visit": 0,
                 "excluded": self.declared_excluded(uid), "answers": answers}
 
@@ -293,6 +404,9 @@ class Sim:
             counts[p["key"]] += 1
         plan = [p for p in PERSONAS for _ in range(counts[p["key"]])]
         self.rng.shuffle(plan)
+        if self.args.persona:   # C18: 유형을 물려받아 사람마다 페르소나
+            plan = [make_persona(i, base, self.rng) for i, base in enumerate(plan)]
+            self.db.execute("CREATE TABLE IF NOT EXISTS sim_personas (pid TEXT PRIMARY KEY, user_id TEXT, data TEXT)")
         self.persona_plan = plan
         self.persona_counts = counts
 
@@ -322,6 +436,8 @@ class Sim:
             p_like, p_store, p_no = 0.2, 0.1, 0.08
         else:
             p_like, p_store, p_no = 0.04, 0.02, 0.25
+        if self.genre.get(game_id) in user["persona"].get("dislikes_genres", []):   # C18: 싫어하는 장르
+            p_like, p_store, p_no = min(p_like, 0.02), min(p_store, 0.01), max(p_no, DISLIKE_GENRE_NO_P)
         done = {"like": False, "store": False, "dislike": False}
         for kind, p in (("like", p_like), ("store", p_store), ("dislike", p_no)):
             if rng.random() < p:
@@ -376,22 +492,33 @@ class Sim:
     def visit(self, user: dict) -> None:
         rng, client = self.rng, user["client"]
         user["visit"] += 1
-        # 홈 한 번 = 맞춤 추천 + 이달의 게임 + 인기 랭킹 5 + 추천 순위 (home.js가 부르는 것)
-        feed = client.get("/api/feed", params={"section": "match", "limit": HOME_LIMIT, "min_match": HOME_MIN_MATCH}).json()
+        # 홈 한 번 = 맞춤 추천(80/60) + 새로 발견하기 + 이달의 게임 + 인기 랭킹 5 + 추천 순위 (home.js가 부르는 것, C17)
+        feed = client.get("/api/feed", params={"section": "home"}).json()
         monthly = client.get("/api/monthly").json().get("games", [])
         popular = client.get("/api/popular", params={"tab": "all", "limit": 5, "fill": "false"}).json().get("games", [])
         client.get("/api/ranking")
-        home = feed.get("games", [])
-        opened = set(self.weighted_pick(user, [g["id"] for g in home], rng.randint(1, 3)))
+        home, fresh = feed.get("games", []), feed.get("discover", [])
+        low = feed.get("min_match", 0) < feed.get("high_match", 0)
+        self.home_visits.append({"uid": user["uid"], "group": user["group"], "visit": user["visit"],
+                                 "count": len(home), "threshold": feed.get("min_match"),
+                                 "play_time": user["persona"].get("play_time")})
+        lo, hi = OPENS_BY_TIME.get(user["persona"].get("play_time"), (1, 3))
+        opened = set(self.weighted_pick(user, [g["id"] for g in home + fresh], rng.randint(lo, hi)))
         results = {gid: self.react(user, gid, "home") for gid in opened}
-        for position, g in enumerate(home):
+        dismissed = {g["id"] for g in home + fresh if g["id"] not in opened and self.dismiss(user, g["id"], g.get("slot"))}
+        for position, g in enumerate(home + fresh):
             hits, bad = self.affinity(user, g["id"])
             r = results.get(g["id"], {})
             self.impressions.append({
                 "uid": user["uid"], "group": user["group"], "persona": user["persona"]["key"], "visit": user["visit"],
-                "game": g["id"], "slot": g.get("slot"), "position": position, "fallback": feed.get("fallback", False),
+                "game": g["id"], "slot": g.get("slot"), "position": position, "fallback": low,
                 "hits": hits, "bad": bad, "violation": bool(self.features.get(g["id"], set()) & user["excluded"]),
                 "tag_source": self.tag_source.get(g["id"]), "opened": g["id"] in opened,
+                "genre": self.genre.get(g["id"]), "play_time": user["persona"].get("play_time"),
+                "concealed": self.genre.get(g["id"]) in user["persona"].get("concealed", []),
+                "declared_bad_genre": self.genre.get(g["id"]) in [x for x in user["persona"].get("dislikes_genres", [])
+                                                                  if x not in user["persona"].get("concealed", [])],
+                "dismissed": g["id"] in dismissed,
                 "like": r.get("like", False), "store": r.get("store", False), "dislike": r.get("dislike", False)})
         for g in monthly:
             self.monthly_seen.append({"uid": user["uid"], "game": g["id"],
@@ -406,6 +533,18 @@ class Sim:
                 self.react(user, gid, "other")
         if rng.random() < SEARCH_P:
             self.search(user)
+
+    def dismiss(self, user: dict, game_id: str, slot: str | None) -> bool:
+        """홈 카드의 "취향 아니에요" (C17-b): 상세를 안 열고 카드에서 바로 관심 없음"""
+        hits, bad = self.affinity(user, game_id)
+        p = DISMISS_P["bad"] if bad else DISMISS_P["hit"] if hits else DISMISS_P["none"]
+        if self.genre.get(game_id) in user["persona"].get("dislikes_genres", []):
+            p = max(p, DISMISS_GENRE_P)
+        if self.rng.random() >= p:
+            return False
+        user["client"].post("/api/reactions", json={"game_id": game_id, "type": "dislike"})
+        self.dismissed[slot or "?"] += 1
+        return True
 
     # --- 날짜 옮기기 ---
     def stamp(self) -> str:
@@ -424,7 +563,7 @@ class Sim:
         if self.args.no_bench:
             return {}
         endpoints = {
-            "홈 맞춤 추천": ("/api/feed", {"section": "match", "limit": HOME_LIMIT, "min_match": HOME_MIN_MATCH}),
+            "홈 맞춤 추천": ("/api/feed", {"section": "home"}),
             "이달의 게임": ("/api/monthly", {}),
             "인기 랭킹": ("/api/popular", {"tab": "all"}),
             "추천 순위": ("/api/ranking", {}),
@@ -470,7 +609,8 @@ class Sim:
         self.plan_personas(args.users)
         schedule = defaultdict(list)                     # 날 → 사용자 번호
         for i in range(args.users):
-            n_visits = rng.randint(1, 10)
+            lo, hi = VISITS_BY_TIME.get(self.persona_plan[i].get("play_time"), (1, 10))
+            n_visits = rng.randint(lo, hi)
             for day in sorted(rng.sample(range(1, args.days + 1), min(n_visits, args.days))):
                 schedule[day].append(i)
         created: dict[int, dict] = {}
@@ -492,6 +632,7 @@ class Sim:
     # --- 숫자 모으기 ---
     def metrics(self, before: dict, after: dict, real_users: int) -> dict:
         imp = self.impressions
+        args_days = self.args.days
         visible = self.db.execute("SELECT COUNT(*) FROM games WHERE review_status = 'ok'").fetchone()[0]
 
         def rates(rows):
@@ -500,12 +641,14 @@ class Sim:
                     "like_rate": round(sum(r["like"] for r in rows) / n, 4) if n else None,
                     "dislike_rate": round(sum(r["dislike"] for r in rows) / n, 4) if n else None,
                     "hidden_match": round(sum(1 for r in rows if r["hits"] and not r["bad"]) / n, 4) if n else None,
+                    "hidden_match2": round(sum(1 for r in rows if r["hits"] >= 2 and not r["bad"]) / n, 4) if n else None,
                     "hidden_bad": round(sum(1 for r in rows if r["bad"]) / n, 4) if n else None}
 
         groups = sorted({r["group"] for r in imp})
         by_group = {g: rates([r for r in imp if r["group"] == g]) for g in groups}
         by_visit = {g: {v: rates([r for r in imp if r["group"] == g and r["visit"] == v])
-                        for v in range(1, 11) if any(r["group"] == g and r["visit"] == v for r in imp)} for g in groups}
+                        for v in range(1, args_days + 1) if any(r["group"] == g and r["visit"] == v for r in imp)}
+                    for g in groups}
         by_persona = {p["key"]: rates([r for r in imp if r["persona"] == p["key"]]) for p in PERSONAS}
         exposure = Counter(r["game"] for r in imp)
         top10 = exposure.most_common(10)
@@ -535,8 +678,11 @@ class Sim:
             "visits": sum(u["visit"] for u in self.users),
             "survey_none_dislike": sum(1 for u in self.users if u["answers"]["q4"] == ["none"]),
             "home": {"by_group": by_group, "by_visit": by_visit, "by_persona": by_persona,
-                     "fallback_rate": round(sum(1 for r in imp if r["position"] == 0 and r["fallback"]) /
-                                            max(1, sum(1 for r in imp if r["position"] == 0)), 4)},
+                     "by_slot": {slot: rates([r for r in imp if r["slot"] == slot]) for slot in ("추천", "탐색")},
+                     # C17: 맞춤 칸이 60% 기준으로 내려간 방문 비율 (예전 "대체 동작" 자리)
+                     "fallback_rate": round(sum(1 for v in self.home_visits if v["threshold"] == 60) /
+                                            max(1, len(self.home_visits)), 4),
+                     "cards": home_cards(self.home_visits), "dismissed": dict(self.dismissed)},
             "violations": {"home": sum(r["violation"] for r in imp), "home_impressions": len(imp),
                            "monthly": sum(r["violation"] for r in self.monthly_seen),
                            "monthly_impressions": len(self.monthly_seen)},
@@ -561,7 +707,84 @@ class Sim:
             "duplicate_like_rows": duplicate_likes, "repeated_like_tries": repeated_like_tries,
             "days_with_reactions": len(days), "first_day": days[0] if days else None, "last_day": days[-1] if days else None,
             "speed": {"before": before["bench"], "after": after["bench"]},
+            **({"persona": self.persona_metrics()} if self.args.persona else {}),
         }
+
+    def persona_metrics(self) -> dict:
+        """C18 지표: 페르소나 분포, 안 밝힌 비선호 장르 노출(회차별·그룹별), 플레이 시간별 태그 비율"""
+        people = [u["persona"] for u in self.users]
+        imp = [r for r in self.impressions if r["slot"] == "추천"]
+        concealed_users = {u["uid"] for u in self.users if u["persona"]["concealed"]}
+
+        def share(rows, test):
+            return round(sum(1 for r in rows if test(r)) / len(rows), 4) if rows else None
+
+        groups = sorted({u["group"] for u in self.users})
+        concealed = {}
+        for g in groups:
+            rows = [r for r in imp if r["uid"] in concealed_users and r["group"] == g]
+            concealed[g] = {"impressions": len(rows), "share": share(rows, lambda r: r["concealed"]),
+                            "by_visit": {v: {"n": len(x), "share": share(x, lambda r: r["concealed"])}
+                                         for v in range(1, self.args.days + 1)
+                                         if (x := [r for r in rows if r["visit"] == v])}}
+        by_time = {}
+        for t in PLAY_TIMES:
+            rows = [r for r in imp if r["play_time"] == t]
+            users = [u for u in self.users if u["persona"]["play_time"] == t]
+            by_time[str(t)] = {
+                "people": len(users), "visits": sum(u["visit"] for u in users),
+                "opened": sum(1 for r in self.reacted if r["uid"] in {u["uid"] for u in users}),
+                "impressions": len(rows),
+                "short_share": share(rows, lambda r: self.features.get(r["game"], set()) & SHORT_TAGS),
+                "long_share": share(rows, lambda r: self.features.get(r["game"], set()) & LONG_TAGS),
+                "like_rate": share(rows, lambda r: r["like"]),
+                "hidden_match2": share(rows, lambda r: r["hits"] >= 2 and not r["bad"])}
+        return {
+            "people": len(people),
+            "play_time": {str(t): sum(1 for p in people if p["play_time"] == t) for t in PLAY_TIMES},
+            "likes_genres": dict(Counter(g for p in people for g in p["likes_genres"]).most_common()),
+            "dislikes_genres": dict(Counter(g for p in people for g in p["dislikes_genres"]).most_common()),
+            "likes_genre_count": dict(Counter(len(p["likes_genres"]) for p in people)),
+            "dislikes_genre_count": dict(Counter(len(p["dislikes_genres"]) for p in people)),
+            "concealed_people": len(concealed_users), "concealed": concealed,
+            "declared_bad_genre_shown": sum(1 for r in imp if r["declared_bad_genre"]),
+            "by_time": by_time,
+            "examples": [p["persona_text"] for p in people[:8]],
+        }
+
+
+def home_cards(visits: list[dict]) -> dict:
+    """방문마다 홈 맞춤 칸 장 수 분포 + 기준 (C17)"""
+    def bucket(n):
+        return "0" if n == 0 else "1~2" if n <= 2 else "3~5" if n <= 5 else "6+"
+    total = max(1, len(visits))
+    return {"visits": len(visits),
+            "buckets": {b: round(sum(1 for v in visits if bucket(v["count"]) == b) / total, 4)
+                        for b in ("0", "1~2", "3~5", "6+")},
+            "threshold": {str(t): sum(1 for v in visits if v["threshold"] == t) for t in (80, 60)},
+            "by_group": {g: {b: round(sum(1 for v in visits if v["group"] == g and bucket(v["count"]) == b) /
+                                      max(1, sum(1 for v in visits if v["group"] == g)), 4)
+                             for b in ("0", "1~2", "3~5", "6+")}
+                         for g in sorted({v["group"] for v in visits})}}
+
+
+PERSONA_FIELDS = ["pid", "type", "play_time", "likes_genres", "dislikes_genres", "concealed", "likes_tags",
+                  "dislikes_tags", "time_tags", "persona_text"]
+
+
+def persona_row(p: dict) -> dict:
+    return {k: (" · ".join(p[k]) if isinstance(p[k], list) else p[k]) for k in PERSONA_FIELDS}
+
+
+def write_personas_csv(people: list[dict], path: Path) -> None:
+    """C18: 페르소나 전체 (가상 인물, 이름 없이 sim-0001 같은 id만)"""
+    import csv
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=PERSONA_FIELDS + ["group"])
+        writer.writeheader()
+        for p in sorted(people, key=lambda p: p["pid"]):
+            writer.writerow({**persona_row(p), "group": p.get("group", "")})
 
 
 def monthly_likes_check(out: Path) -> dict:
@@ -617,7 +840,7 @@ def write_report(m: dict, path: Path) -> None:
     for g, r in m["home"]["by_group"].items():
         L.append(f"| {group_label.get(g, g)} | {r['impressions']} | {pct(r['like_rate'])} | {pct(r['dislike_rate'])} | "
                  f"{pct(r['hidden_match'])} | {pct(r['hidden_bad'])} |")
-    L += ["", f"- 홈이 대체 동작(60% 기준 미달)으로 간 방문 비율: {pct(m['home']['fallback_rate'])}", "",
+    L += ["", f"- 홈 맞춤 칸이 60% 기준으로 내려간 방문 비율 (C17, 예전 '대체 동작' 자리): {pct(m['home']['fallback_rate'])}", "",
           "**방문 회차별 숨은 취향 일치율** (그룹별, 괄호는 노출 수)", "",
           "| 회차 | " + " | ".join(m["home"]["by_visit"]) + " |", "|---|" + "---|" * len(m["home"]["by_visit"])]
     for v in range(1, 11):
@@ -719,6 +942,8 @@ def main(argv=None):
     args.metrics.parent.mkdir(parents=True, exist_ok=True)
     args.metrics.write_text(json.dumps(metrics, ensure_ascii=False, indent=1), encoding="utf-8")
     write_report(metrics, args.report)
+    if args.persona and args.personas_csv:
+        write_personas_csv([u["persona"] for u in sim.users], args.personas_csv)
     print(f"시뮬레이션 끝 ({metrics['elapsed_seconds']}초): 가상 사용자 {args.users}명, 방문 {metrics['visits']}회 "
           f"→ {args.out}, {args.metrics}, {args.report}")
 

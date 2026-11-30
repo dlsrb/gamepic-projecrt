@@ -1,0 +1,301 @@
+﻿pid,type,play_time,likes_genres,dislikes_genres,concealed,likes_tags,dislikes_tags,time_tags,persona_text,group
+sim-0001,pvp,2,슈팅 · 액션,퍼즐,,play:PvP · play:멀티 · play:빠른템포,,,"하루 2시간, 슈팅·액션 좋아함, 퍼즐 싫어함",random
+sim-0002,broad,2,어드벤처,,,mood:스토리중심 · mood:판타지,,,"하루 2시간, 어드벤처 좋아함",random
+sim-0003,rpg_collector,5,RPG,캐주얼 · 퍼즐,캐주얼 · 퍼즐,subgenre:수집형RPG · subgenre:턴제RPG · view:애니풍,,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 5시간 이상, RPG 좋아함, 캐주얼·퍼즐 싫어함 (설문엔 안 밝힘)",random
+sim-0004,pvp,0.5,슈팅 · 액션,퍼즐,퍼즐,play:PvP · play:멀티 · play:빠른템포,mood:힐링,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 슈팅·액션 좋아함, 퍼즐 싫어함 (설문엔 안 밝힘)",random
+sim-0005,rpg_collector,0.5,RPG,캐주얼 · 퍼즐,,mood:판타지 · subgenre:수집형RPG · subgenre:턴제RPG · view:애니풍,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, RPG 좋아함, 캐주얼·퍼즐 싫어함",random
+sim-0006,broad,3,어드벤처,액션,,mood:스토리중심 · mood:판타지 · play:자동전투 · view:3D,,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, 어드벤처 좋아함, 액션 싫어함",random
+sim-0007,strategy,5,전략 · 퍼즐,,,mood:밀리터리 · play:멀티 · subgenre:기지건설 · subgenre:실시간전략,mood:귀여움,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 5시간 이상, 전략·퍼즐 좋아함",feedback
+sim-0008,indie_mood,0.5,시뮬레이션,,,mood:감성 · mood:스토리중심 · play:싱글 · subgenre:감성퍼즐 · view:2D · view:픽셀아트,bm:가챠 · play:PvP · play:자동전투,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 시뮬레이션 좋아함, 가챠 싫어함",survey
+sim-0009,rpg_collector,5,RPG,캐주얼 · 퍼즐,캐주얼 · 퍼즐,mood:판타지 · subgenre:수집형RPG · view:애니풍,,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 5시간 이상, RPG 좋아함, 캐주얼·퍼즐 싫어함 (설문엔 안 밝힘)",random
+sim-0010,casual,3,캐주얼 · 퍼즐 · 액션,RPG,,mood:귀여움 · play:짧은플레이,play:PvP,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, 캐주얼·퍼즐·액션 좋아함, RPG 싫어함, 광고 싫어함",random
+sim-0011,rpg_collector,3,RPG · 전략,캐주얼 · 퍼즐,,play:짧은플레이 · subgenre:수집형RPG · subgenre:턴제RPG · view:애니풍,,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, RPG·전략 좋아함, 캐주얼·퍼즐 싫어함",survey
+sim-0012,picky,0.5,어드벤처,캐주얼 · 퍼즐,,mood:스토리중심 · subgenre:실시간전략,mood:귀여움 · play:PvP · play:자동전투,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 어드벤처 좋아함, 캐주얼·퍼즐 싫어함, 광고·가챠 싫어함",feedback
+sim-0013,pvp,0.5,슈팅 · 액션 · 어드벤처,퍼즐,퍼즐,play:PvP · play:멀티 · play:빠른템포,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 슈팅·액션·어드벤처 좋아함, 퍼즐 싫어함 (설문엔 안 밝힘)",feedback
+sim-0014,casual,1,캐주얼 · 퍼즐,RPG,,mood:귀여움 · play:빠른템포 · play:짧은플레이,play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 캐주얼·퍼즐 좋아함, RPG 싫어함, 광고 싫어함",feedback
+sim-0015,casual,1,캐주얼 · 퍼즐,RPG,,mood:귀여움 · play:오프라인 · play:짧은플레이,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 캐주얼·퍼즐 좋아함, RPG 싫어함, 광고 싫어함",survey
+sim-0016,picky,3,어드벤처,캐주얼 · 퍼즐,,mood:스토리중심,mood:귀여움 · play:PvP · play:자동전투,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, 어드벤처 좋아함, 캐주얼·퍼즐 싫어함, 광고·가챠 싫어함",survey
+sim-0017,picky,2,어드벤처 · 액션,캐주얼 · 퍼즐,,mood:감성 · mood:스토리중심 · play:싱글,mood:귀여움 · play:PvP · play:자동전투,,"하루 2시간, 어드벤처·액션 좋아함, 캐주얼·퍼즐 싫어함, 광고·가챠 싫어함",random
+sim-0018,rpg_collector,3,RPG,캐주얼 · 퍼즐,,mood:판타지 · subgenre:수집형RPG · subgenre:턴제RPG · view:애니풍,,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, RPG 좋아함, 캐주얼·퍼즐 싫어함",feedback
+sim-0019,idle,0.5,시뮬레이션 · 어드벤처,RPG,,play:자동전투 · play:짧은플레이 · subgenre:방치형RPG · view:픽셀아트,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 시뮬레이션·어드벤처 좋아함, RPG 싫어함",feedback
+sim-0020,strategy,3,전략,,,mood:밀리터리 · play:싱글 · subgenre:실시간전략,,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, 전략 좋아함",feedback
+sim-0021,broad,2,어드벤처,,,mood:스토리중심 · mood:판타지 · view:2D · view:3D,,,"하루 2시간, 어드벤처 좋아함",survey
+sim-0022,rpg_collector,1,RPG · 전략,캐주얼 · 퍼즐,캐주얼 · 퍼즐,mood:판타지 · subgenre:턴제RPG · view:애니풍,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, RPG·전략 좋아함, 캐주얼·퍼즐 싫어함 (설문엔 안 밝힘)",feedback
+sim-0023,casual,2,캐주얼 · 퍼즐,RPG,,mood:귀여움 · play:오프라인 · play:짧은플레이,play:PvP,,"하루 2시간, 캐주얼·퍼즐 좋아함, RPG 싫어함, 광고 싫어함",feedback
+sim-0024,broad,2,어드벤처,액션,,mood:스토리중심 · mood:판타지,,,"하루 2시간, 어드벤처 좋아함, 액션 싫어함",survey
+sim-0025,idle,3,시뮬레이션,,,play:빠른템포 · play:자동전투 · play:짧은플레이 · subgenre:방치형RPG,,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, 시뮬레이션 좋아함",random
+sim-0026,indie_mood,1,시뮬레이션,,,mood:감성 · mood:스토리중심 · play:싱글 · view:픽셀아트,bm:가챠 · play:PvP · play:자동전투,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 시뮬레이션 좋아함, 가챠 싫어함",feedback
+sim-0027,broad,3,어드벤처,전략,,mood:스토리중심 · mood:판타지 · view:3D,,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, 어드벤처 좋아함, 전략 싫어함",random
+sim-0028,casual,2,캐주얼 · 퍼즐,RPG · 어드벤처,,play:오프라인 · play:짧은플레이 · subgenre:실시간전략,play:PvP,,"하루 2시간, 캐주얼·퍼즐 좋아함, RPG·어드벤처 싫어함, 광고 싫어함",feedback
+sim-0029,pvp,1,슈팅 · 액션,퍼즐,퍼즐,play:PvP · play:멀티 · play:빠른템포,mood:힐링,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 슈팅·액션 좋아함, 퍼즐 싫어함 (설문엔 안 밝힘)",survey
+sim-0030,rpg_collector,3,RPG,캐주얼 · 퍼즐,,mood:판타지 · subgenre:수집형RPG · subgenre:턴제RPG · view:애니풍,,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, RPG 좋아함, 캐주얼·퍼즐 싫어함",feedback
+sim-0031,picky,1,어드벤처,캐주얼 · 퍼즐,,mood:스토리중심 · play:싱글,mood:귀여움 · play:PvP · play:자동전투,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 어드벤처 좋아함, 캐주얼·퍼즐 싫어함, 광고·가챠 싫어함",random
+sim-0032,indie_mood,0.5,어드벤처,,,mood:감성 · mood:스토리중심 · play:싱글 · view:2D · view:픽셀아트,bm:가챠 · play:PvP · play:자동전투,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 어드벤처 좋아함, 가챠 싫어함",random
+sim-0033,strategy,5,전략,,,mood:밀리터리 · subgenre:기지건설 · subgenre:실시간전략,mood:귀여움,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 5시간 이상, 전략 좋아함",random
+sim-0034,rpg_collector,5,RPG,캐주얼 · 퍼즐,,mood:판타지 · play:멀티 · subgenre:수집형RPG · subgenre:턴제RPG · view:애니풍,,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 5시간 이상, RPG 좋아함, 캐주얼·퍼즐 싫어함",survey
+sim-0035,broad,1,어드벤처,,,mood:스토리중심 · play:싱글 · view:3D,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 어드벤처 좋아함",survey
+sim-0036,strategy,1,전략,,,mood:판타지 · subgenre:기지건설 · subgenre:실시간전략,mood:귀여움,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 전략 좋아함",random
+sim-0037,broad,0.5,어드벤처,,,mood:스토리중심 · mood:판타지 · subgenre:기지건설 · view:3D,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 어드벤처 좋아함",random
+sim-0038,pvp,1,슈팅 · 액션,퍼즐,,play:PvP · play:멀티,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 슈팅·액션 좋아함, 퍼즐 싫어함",random
+sim-0039,indie_mood,1,전략,,,mood:감성 · mood:스토리중심 · play:싱글 · view:2D · view:픽셀아트,bm:가챠 · play:PvP · play:자동전투,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 전략 좋아함, 가챠 싫어함",survey
+sim-0040,puzzle_healing,0.5,퍼즐,,,mood:귀여움 · mood:힐링 · play:짧은플레이 · subgenre:감성퍼즐,mood:다크판타지 · play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 퍼즐 좋아함, 광고 싫어함",random
+sim-0041,broad,3,어드벤처,,,mood:스토리중심 · mood:판타지 · view:3D,,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, 어드벤처 좋아함",random
+sim-0042,broad,2,어드벤처,퍼즐,,mood:스토리중심 · play:빠른템포 · view:3D,,,"하루 2시간, 어드벤처 좋아함, 퍼즐 싫어함",random
+sim-0043,f2p,1,RPG,,,bm:무과금가능 · play:싱글,bm:가챠 · bm:광고,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, RPG 좋아함, 광고·가챠 싫어함",feedback
+sim-0044,puzzle_healing,0.5,퍼즐 · RPG,,,mood:귀여움 · mood:밀리터리 · mood:힐링 · subgenre:감성퍼즐,mood:다크판타지 · play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 퍼즐·RPG 좋아함, 광고 싫어함",random
+sim-0045,f2p,2,RPG,,,play:싱글,bm:가챠,,"하루 2시간, RPG 좋아함, 광고·가챠 싫어함",feedback
+sim-0046,pvp,2,슈팅 · 액션,퍼즐 · 캐주얼,,play:PvP · play:멀티 · play:빠른템포 · view:픽셀아트,mood:힐링,,"하루 2시간, 슈팅·액션 좋아함, 퍼즐·캐주얼 싫어함",survey
+sim-0047,f2p,3,RPG · 캐주얼,액션,,bm:무과금가능 · play:싱글,bm:가챠 · bm:광고,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, RPG·캐주얼 좋아함, 액션 싫어함, 광고·가챠 싫어함",survey
+sim-0048,idle,3,시뮬레이션 · 퍼즐,,,play:빠른템포 · play:자동전투 · play:짧은플레이 · subgenre:방치형RPG,,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, 시뮬레이션·퍼즐 좋아함",survey
+sim-0049,casual,3,캐주얼 · 퍼즐,RPG · 슈팅,,mood:귀여움 · play:오프라인 · play:짧은플레이,play:PvP,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, 캐주얼·퍼즐 좋아함, RPG·슈팅 싫어함, 광고 싫어함",random
+sim-0050,puzzle_healing,1,퍼즐,,,mood:귀여움 · mood:힐링 · play:짧은플레이 · subgenre:감성퍼즐 · subgenre:방치형RPG,mood:다크판타지 · play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 퍼즐 좋아함, 광고 싫어함",random
+sim-0051,rpg_collector,3,RPG,캐주얼 · 퍼즐,,mood:판타지 · subgenre:수집형RPG · subgenre:턴제RPG · view:애니풍,,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, RPG 좋아함, 캐주얼·퍼즐 싫어함",random
+sim-0052,f2p,1,RPG,,,bm:무과금가능 · play:싱글,bm:가챠 · bm:광고,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, RPG 좋아함, 광고·가챠 싫어함",random
+sim-0053,rpg_collector,1,RPG,캐주얼 · 퍼즐,,mood:판타지 · subgenre:기지건설 · subgenre:수집형RPG · subgenre:턴제RPG · view:애니풍,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, RPG 좋아함, 캐주얼·퍼즐 싫어함",survey
+sim-0054,broad,2,어드벤처,,,mood:스토리중심 · play:PvP · view:3D,,,"하루 2시간, 어드벤처 좋아함",feedback
+sim-0055,indie_mood,1,퍼즐,,,bm:무과금가능 · mood:감성 · mood:스토리중심 · play:싱글 · view:2D · view:픽셀아트,bm:가챠 · play:PvP · play:자동전투,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 퍼즐 좋아함, 가챠 싫어함",random
+sim-0056,indie_mood,0.5,캐주얼,,,mood:감성 · mood:스토리중심 · play:싱글 · view:2D · view:픽셀아트,bm:가챠 · play:PvP · play:자동전투,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 캐주얼 좋아함, 가챠 싫어함",feedback
+sim-0057,idle,1,시뮬레이션,액션,,play:자동전투 · play:짧은플레이 · subgenre:방치형RPG · view:3D,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 시뮬레이션 좋아함, 액션 싫어함",survey
+sim-0058,pvp,2,슈팅 · 액션,퍼즐,,play:PvP · play:멀티 · play:빠른템포,mood:힐링,,"하루 2시간, 슈팅·액션 좋아함, 퍼즐 싫어함",random
+sim-0059,picky,1,어드벤처,캐주얼 · 퍼즐,,mood:스토리중심 · play:싱글,mood:귀여움 · play:PvP · play:자동전투,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 어드벤처 좋아함, 캐주얼·퍼즐 싫어함, 광고·가챠 싫어함",survey
+sim-0060,strategy,1,전략,퍼즐,,mood:밀리터리 · subgenre:기지건설 · subgenre:실시간전략,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 전략 좋아함, 퍼즐 싫어함",survey
+sim-0061,broad,1,어드벤처,,,mood:감성 · mood:스토리중심 · mood:판타지 · view:3D,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 어드벤처 좋아함",survey
+sim-0062,broad,5,어드벤처,,,bm:무과금가능 · mood:스토리중심 · view:3D,,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 5시간 이상, 어드벤처 좋아함",random
+sim-0063,puzzle_healing,1,퍼즐,,,mood:힐링 · play:짧은플레이 · subgenre:감성퍼즐 · subgenre:턴제RPG,play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 퍼즐 좋아함, 광고 싫어함",feedback
+sim-0064,broad,2,어드벤처 · 전략,,,mood:스토리중심 · mood:판타지,,,"하루 2시간, 어드벤처·전략 좋아함",survey
+sim-0065,casual,0.5,캐주얼 · 퍼즐 · 슈팅,RPG,,mood:귀여움 · play:오프라인 · play:짧은플레이,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 캐주얼·퍼즐·슈팅 좋아함, RPG 싫어함, 광고 싫어함",survey
+sim-0066,casual,1,캐주얼 · 퍼즐,RPG,,mood:귀여움 · play:오프라인 · play:짧은플레이,play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 캐주얼·퍼즐 좋아함, RPG 싫어함, 광고 싫어함",survey
+sim-0067,broad,5,어드벤처 · 액션,RPG,RPG,mood:판타지 · view:3D,,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 5시간 이상, 어드벤처·액션 좋아함, RPG 싫어함 (설문엔 안 밝힘)",survey
+sim-0068,indie_mood,1,슈팅 · 액션,캐주얼,,mood:감성 · mood:스토리중심 · play:싱글 · view:2D · view:픽셀아트,bm:가챠 · play:PvP · play:자동전투,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 슈팅·액션 좋아함, 캐주얼 싫어함, 가챠 싫어함",feedback
+sim-0069,puzzle_healing,2,퍼즐,,,mood:귀여움 · mood:힐링 · play:짧은플레이 · subgenre:감성퍼즐,mood:다크판타지 · play:PvP,,"하루 2시간, 퍼즐 좋아함, 광고 싫어함",random
+sim-0070,casual,1,캐주얼 · 퍼즐,RPG,,play:오프라인 · play:짧은플레이,play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 캐주얼·퍼즐 좋아함, RPG 싫어함, 광고 싫어함",feedback
+sim-0071,rpg_collector,5,RPG,캐주얼 · 퍼즐,,mood:판타지 · subgenre:수집형RPG · subgenre:턴제RPG · view:애니풍,,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 5시간 이상, RPG 좋아함, 캐주얼·퍼즐 싫어함",survey
+sim-0072,indie_mood,1,슈팅,,,mood:감성 · mood:스토리중심 · play:싱글 · view:2D · view:픽셀아트,bm:가챠 · play:PvP · play:자동전투,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 슈팅 좋아함, 가챠 싫어함",survey
+sim-0073,f2p,0.5,RPG · 전략,,,bm:무과금가능 · play:싱글,bm:가챠 · bm:광고,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, RPG·전략 좋아함, 광고·가챠 싫어함",random
+sim-0074,f2p,2,RPG · 액션,,,bm:무과금가능,bm:가챠,,"하루 2시간, RPG·액션 좋아함, 광고·가챠 싫어함",random
+sim-0075,casual,1,캐주얼 · 퍼즐,RPG · 시뮬레이션,,mood:귀여움 · play:오프라인 · play:짧은플레이,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 캐주얼·퍼즐 좋아함, RPG·시뮬레이션 싫어함, 광고 싫어함",feedback
+sim-0076,rpg_collector,3,RPG · 전략,캐주얼 · 퍼즐,,mood:판타지 · subgenre:수집형RPG · subgenre:턴제RPG · view:애니풍,,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, RPG·전략 좋아함, 캐주얼·퍼즐 싫어함",random
+sim-0077,indie_mood,1,시뮬레이션 · 슈팅,,,mood:감성 · mood:스토리중심 · play:싱글 · view:2D · view:픽셀아트,bm:가챠 · play:PvP · play:자동전투,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 시뮬레이션·슈팅 좋아함, 가챠 싫어함",feedback
+sim-0078,pvp,2,슈팅 · 액션,퍼즐 · 캐주얼,퍼즐 · 캐주얼,play:PvP · play:멀티 · play:빠른템포,mood:힐링,,"하루 2시간, 슈팅·액션 좋아함, 퍼즐·캐주얼 싫어함 (설문엔 안 밝힘)",survey
+sim-0079,f2p,1,RPG · 캐주얼,,,bm:무과금가능 · play:싱글 · view:애니풍,bm:가챠 · bm:광고,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, RPG·캐주얼 좋아함, 광고·가챠 싫어함",survey
+sim-0080,idle,0.5,시뮬레이션 · 퍼즐,캐주얼,캐주얼,play:짧은플레이 · subgenre:방치형RPG,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 시뮬레이션·퍼즐 좋아함, 캐주얼 싫어함 (설문엔 안 밝힘)",survey
+sim-0081,f2p,3,RPG,,,bm:무과금가능 · play:싱글 · subgenre:수집형RPG,bm:가챠 · bm:광고,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, RPG 좋아함, 광고·가챠 싫어함",survey
+sim-0082,idle,0.5,시뮬레이션,,,play:자동전투 · play:짧은플레이 · subgenre:방치형RPG,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 시뮬레이션 좋아함",survey
+sim-0083,idle,3,시뮬레이션,슈팅,,play:자동전투 · play:짧은플레이 · subgenre:방치형RPG,,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, 시뮬레이션 좋아함, 슈팅 싫어함",survey
+sim-0084,casual,0.5,캐주얼 · 퍼즐 · 시뮬레이션,RPG,,mood:귀여움 · play:오프라인 · play:짧은플레이,play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 캐주얼·퍼즐·시뮬레이션 좋아함, RPG 싫어함, 광고 싫어함",feedback
+sim-0085,idle,1,시뮬레이션,,,play:자동전투 · play:짧은플레이 · subgenre:방치형RPG,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 시뮬레이션 좋아함",feedback
+sim-0086,casual,3,캐주얼 · 퍼즐,RPG · 전략,,mood:귀여움 · play:짧은플레이 · subgenre:실시간전략,play:PvP,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, 캐주얼·퍼즐 좋아함, RPG·전략 싫어함, 광고 싫어함",random
+sim-0087,rpg_collector,2,RPG,캐주얼 · 퍼즐,,mood:판타지 · subgenre:수집형RPG · subgenre:턴제RPG · view:애니풍,,,"하루 2시간, RPG 좋아함, 캐주얼·퍼즐 싫어함",survey
+sim-0088,picky,0.5,어드벤처,캐주얼 · 퍼즐,,mood:스토리중심 · play:싱글,mood:귀여움 · play:PvP · play:자동전투,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 어드벤처 좋아함, 캐주얼·퍼즐 싫어함, 광고·가챠 싫어함",survey
+sim-0089,picky,2,어드벤처,캐주얼 · 퍼즐,캐주얼 · 퍼즐,mood:스토리중심 · play:싱글,mood:귀여움 · play:PvP · play:자동전투,,"하루 2시간, 어드벤처 좋아함, 캐주얼·퍼즐 싫어함 (설문엔 안 밝힘), 광고·가챠 싫어함",survey
+sim-0090,puzzle_healing,1,퍼즐,,,mood:귀여움 · mood:힐링 · play:짧은플레이 · subgenre:감성퍼즐,mood:다크판타지 · play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 퍼즐 좋아함, 광고 싫어함",survey
+sim-0091,strategy,5,전략,,,mood:밀리터리 · subgenre:기지건설 · subgenre:실시간전략,mood:귀여움,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 5시간 이상, 전략 좋아함",random
+sim-0092,f2p,3,RPG · 액션,슈팅,,bm:무과금가능 · play:싱글,bm:가챠 · bm:광고,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, RPG·액션 좋아함, 슈팅 싫어함, 광고·가챠 싫어함",feedback
+sim-0093,casual,0.5,캐주얼 · 퍼즐,RPG,RPG,mood:귀여움 · play:오프라인 · play:짧은플레이,play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 캐주얼·퍼즐 좋아함, RPG 싫어함 (설문엔 안 밝힘), 광고 싫어함",random
+sim-0094,pvp,3,슈팅 · 액션 · 캐주얼,퍼즐,퍼즐,play:PvP · play:빠른템포,mood:힐링,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, 슈팅·액션·캐주얼 좋아함, 퍼즐 싫어함 (설문엔 안 밝힘)",random
+sim-0095,puzzle_healing,0.5,퍼즐,,,mood:귀여움 · play:싱글 · play:짧은플레이 · subgenre:감성퍼즐,mood:다크판타지 · play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 퍼즐 좋아함, 광고 싫어함",random
+sim-0096,indie_mood,2,슈팅,,,mood:감성 · mood:스토리중심 · play:싱글 · view:픽셀아트,bm:가챠 · play:PvP · play:자동전투,,"하루 2시간, 슈팅 좋아함, 가챠 싫어함",survey
+sim-0097,pvp,1,슈팅 · 액션,퍼즐,,play:PvP · play:멀티 · play:빠른템포,mood:힐링,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 슈팅·액션 좋아함, 퍼즐 싫어함",random
+sim-0098,broad,1,어드벤처,,,mood:스토리중심 · mood:판타지 · view:픽셀아트,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 어드벤처 좋아함",feedback
+sim-0099,pvp,1,슈팅 · 액션 · RPG,퍼즐,,play:PvP · play:멀티 · play:빠른템포,mood:힐링,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 슈팅·액션·RPG 좋아함, 퍼즐 싫어함",random
+sim-0100,idle,0.5,시뮬레이션,액션,,play:자동전투 · play:짧은플레이 · subgenre:방치형RPG,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 시뮬레이션 좋아함, 액션 싫어함",survey
+sim-0101,pvp,2,슈팅 · 액션,퍼즐,,play:PvP · play:멀티 · play:빠른템포,mood:힐링,,"하루 2시간, 슈팅·액션 좋아함, 퍼즐 싫어함",survey
+sim-0102,casual,1,캐주얼 · 퍼즐,RPG · 시뮬레이션,,mood:귀여움 · play:오프라인 · play:짧은플레이,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 캐주얼·퍼즐 좋아함, RPG·시뮬레이션 싫어함, 광고 싫어함",random
+sim-0103,casual,3,캐주얼 · 퍼즐,RPG · 전략,,mood:귀여움 · play:오프라인 · play:짧은플레이 · subgenre:감성퍼즐,play:PvP,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, 캐주얼·퍼즐 좋아함, RPG·전략 싫어함, 광고 싫어함",survey
+sim-0104,casual,0.5,캐주얼 · 퍼즐,RPG · 전략,,mood:귀여움 · play:오프라인 · play:짧은플레이,play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 캐주얼·퍼즐 좋아함, RPG·전략 싫어함, 광고 싫어함",random
+sim-0105,puzzle_healing,0.5,퍼즐,,,mood:귀여움 · mood:힐링 · play:짧은플레이 · subgenre:감성퍼즐,mood:다크판타지 · play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 퍼즐 좋아함, 광고 싫어함",random
+sim-0106,idle,2,시뮬레이션,액션,,play:자동전투 · play:짧은플레이 · subgenre:방치형RPG,,,"하루 2시간, 시뮬레이션 좋아함, 액션 싫어함",feedback
+sim-0107,rpg_collector,2,RPG,캐주얼 · 퍼즐,,mood:판타지 · subgenre:수집형RPG · subgenre:턴제RPG · view:애니풍,,,"하루 2시간, RPG 좋아함, 캐주얼·퍼즐 싫어함",feedback
+sim-0108,rpg_collector,3,RPG,캐주얼 · 퍼즐,,subgenre:수집형RPG · subgenre:턴제RPG · view:애니풍,,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, RPG 좋아함, 캐주얼·퍼즐 싫어함",survey
+sim-0109,puzzle_healing,1,퍼즐 · 시뮬레이션,캐주얼,,mood:귀여움 · mood:힐링 · play:짧은플레이 · subgenre:감성퍼즐,mood:다크판타지 · play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 퍼즐·시뮬레이션 좋아함, 캐주얼 싫어함, 광고 싫어함",random
+sim-0110,puzzle_healing,1,퍼즐,,,mood:귀여움 · mood:힐링 · play:짧은플레이 · subgenre:감성퍼즐,mood:다크판타지 · play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 퍼즐 좋아함, 광고 싫어함",survey
+sim-0111,pvp,5,슈팅 · 액션 · 캐주얼,퍼즐 · 전략,,play:PvP · play:멀티 · play:빠른템포,,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 5시간 이상, 슈팅·액션·캐주얼 좋아함, 퍼즐·전략 싫어함",random
+sim-0112,indie_mood,5,시뮬레이션 · 어드벤처,RPG,,mood:감성 · mood:스토리중심 · play:싱글 · view:2D · view:픽셀아트,play:PvP · play:자동전투,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 5시간 이상, 시뮬레이션·어드벤처 좋아함, RPG 싫어함, 가챠 싫어함",random
+sim-0113,casual,1,캐주얼 · 퍼즐 · 시뮬레이션,RPG · 어드벤처,,mood:귀여움 · play:오프라인 · play:짧은플레이 · view:3D,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 캐주얼·퍼즐·시뮬레이션 좋아함, RPG·어드벤처 싫어함, 광고 싫어함",feedback
+sim-0114,strategy,1,전략,,,mood:밀리터리 · mood:힐링 · subgenre:기지건설 · subgenre:실시간전략,mood:귀여움,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 전략 좋아함",feedback
+sim-0115,idle,1,시뮬레이션,슈팅,,play:짧은플레이 · subgenre:방치형RPG,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 시뮬레이션 좋아함, 슈팅 싫어함",random
+sim-0116,picky,2,어드벤처 · 시뮬레이션,캐주얼 · 퍼즐,,mood:스토리중심,mood:귀여움 · play:PvP · play:자동전투,,"하루 2시간, 어드벤처·시뮬레이션 좋아함, 캐주얼·퍼즐 싫어함, 광고·가챠 싫어함",survey
+sim-0117,casual,2,캐주얼 · 퍼즐,RPG · 슈팅,,mood:귀여움 · play:오프라인 · subgenre:턴제RPG,play:PvP,,"하루 2시간, 캐주얼·퍼즐 좋아함, RPG·슈팅 싫어함, 광고 싫어함",feedback
+sim-0118,pvp,0.5,슈팅 · 액션,퍼즐,,play:PvP · play:멀티 · play:빠른템포 · subgenre:실시간전략,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 슈팅·액션 좋아함, 퍼즐 싫어함",feedback
+sim-0119,casual,0.5,캐주얼 · 퍼즐 · 슈팅,RPG,,mood:귀여움 · play:오프라인 · play:짧은플레이,play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 캐주얼·퍼즐·슈팅 좋아함, RPG 싫어함, 광고 싫어함",feedback
+sim-0120,broad,2,어드벤처,전략,,mood:스토리중심 · mood:판타지,,,"하루 2시간, 어드벤처 좋아함, 전략 싫어함",survey
+sim-0121,indie_mood,2,캐주얼,,,mood:감성 · mood:스토리중심 · play:싱글 · view:2D · view:픽셀아트,bm:가챠 · play:PvP · play:자동전투,,"하루 2시간, 캐주얼 좋아함, 가챠 싫어함",feedback
+sim-0122,rpg_collector,3,RPG,캐주얼 · 퍼즐,,mood:스토리중심 · mood:판타지 · subgenre:수집형RPG · subgenre:턴제RPG · view:애니풍,,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, RPG 좋아함, 캐주얼·퍼즐 싫어함",survey
+sim-0123,indie_mood,1,액션,RPG,,mood:감성 · mood:스토리중심 · play:싱글 · view:2D · view:픽셀아트,play:PvP · play:자동전투,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 액션 좋아함, RPG 싫어함, 가챠 싫어함",feedback
+sim-0124,puzzle_healing,1,퍼즐,어드벤처,,mood:귀여움 · mood:힐링 · play:짧은플레이 · subgenre:감성퍼즐,mood:다크판타지 · play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 퍼즐 좋아함, 어드벤처 싫어함, 광고 싫어함",random
+sim-0125,picky,0.5,어드벤처 · 시뮬레이션,캐주얼 · 퍼즐,,mood:스토리중심 · play:싱글,mood:귀여움 · play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 어드벤처·시뮬레이션 좋아함, 캐주얼·퍼즐 싫어함, 광고·가챠 싫어함",feedback
+sim-0126,rpg_collector,3,RPG,캐주얼 · 퍼즐,,mood:판타지 · play:빠른템포 · subgenre:수집형RPG · subgenre:턴제RPG · view:애니풍,,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, RPG 좋아함, 캐주얼·퍼즐 싫어함",feedback
+sim-0127,rpg_collector,3,RPG,캐주얼 · 퍼즐,,mood:판타지 · subgenre:수집형RPG · subgenre:턴제RPG · view:애니풍,,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, RPG 좋아함, 캐주얼·퍼즐 싫어함",survey
+sim-0128,puzzle_healing,1,퍼즐 · 전략,,,mood:귀여움 · play:오프라인 · play:짧은플레이 · subgenre:감성퍼즐,mood:다크판타지 · play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 퍼즐·전략 좋아함, 광고 싫어함",survey
+sim-0129,puzzle_healing,1,퍼즐 · 액션,,,bm:무과금가능 · mood:귀여움 · mood:힐링 · play:짧은플레이 · subgenre:감성퍼즐,play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 퍼즐·액션 좋아함, 광고 싫어함",survey
+sim-0130,strategy,2,전략,어드벤처,어드벤처,mood:밀리터리 · subgenre:기지건설 · subgenre:실시간전략,mood:귀여움,,"하루 2시간, 전략 좋아함, 어드벤처 싫어함 (설문엔 안 밝힘)",random
+sim-0131,casual,0.5,캐주얼 · 퍼즐 · 슈팅,RPG · 액션,,mood:귀여움 · play:오프라인,play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 캐주얼·퍼즐·슈팅 좋아함, RPG·액션 싫어함, 광고 싫어함",feedback
+sim-0132,rpg_collector,1,RPG,캐주얼 · 퍼즐,,mood:판타지 · subgenre:수집형RPG · subgenre:턴제RPG · view:3D · view:애니풍,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, RPG 좋아함, 캐주얼·퍼즐 싫어함",random
+sim-0133,picky,2,어드벤처 · 전략,캐주얼 · 퍼즐,,mood:스토리중심 · play:빠른템포 · play:싱글,mood:귀여움 · play:PvP · play:자동전투,,"하루 2시간, 어드벤처·전략 좋아함, 캐주얼·퍼즐 싫어함, 광고·가챠 싫어함",random
+sim-0134,pvp,0.5,슈팅 · 액션 · 캐주얼,퍼즐 · 전략,,play:PvP · play:멀티 · play:빠른템포 · subgenre:방치형RPG,mood:힐링,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 슈팅·액션·캐주얼 좋아함, 퍼즐·전략 싫어함",random
+sim-0135,broad,2,어드벤처,,,mood:스토리중심 · mood:판타지 · view:3D,,,"하루 2시간, 어드벤처 좋아함",feedback
+sim-0136,broad,2,어드벤처,캐주얼,,mood:스토리중심 · mood:판타지 · view:3D,,,"하루 2시간, 어드벤처 좋아함, 캐주얼 싫어함",feedback
+sim-0137,broad,2,어드벤처 · RPG,,,mood:스토리중심 · mood:판타지,,,"하루 2시간, 어드벤처·RPG 좋아함",random
+sim-0138,pvp,2,슈팅 · 액션,퍼즐,,play:PvP · play:빠른템포,mood:힐링,,"하루 2시간, 슈팅·액션 좋아함, 퍼즐 싫어함",feedback
+sim-0139,idle,0.5,시뮬레이션,,,play:자동전투 · play:짧은플레이,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 시뮬레이션 좋아함",random
+sim-0140,puzzle_healing,1,퍼즐 · 슈팅,,,mood:귀여움 · mood:힐링 · play:짧은플레이 · subgenre:감성퍼즐,mood:다크판타지 · play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 퍼즐·슈팅 좋아함, 광고 싫어함",survey
+sim-0141,broad,1,어드벤처 · 액션,캐주얼,캐주얼,mood:스토리중심 · mood:판타지 · view:3D,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 어드벤처·액션 좋아함, 캐주얼 싫어함 (설문엔 안 밝힘)",random
+sim-0142,puzzle_healing,2,퍼즐,,,mood:귀여움 · mood:힐링 · play:짧은플레이 · subgenre:감성퍼즐,mood:다크판타지 · play:PvP,,"하루 2시간, 퍼즐 좋아함, 광고 싫어함",survey
+sim-0143,rpg_collector,2,RPG,캐주얼 · 퍼즐,,mood:판타지 · subgenre:수집형RPG · subgenre:턴제RPG · view:애니풍,,,"하루 2시간, RPG 좋아함, 캐주얼·퍼즐 싫어함",survey
+sim-0144,indie_mood,0.5,액션,,,mood:감성 · mood:스토리중심 · play:싱글 · view:2D · view:픽셀아트,bm:가챠 · play:PvP · play:자동전투,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 액션 좋아함, 가챠 싫어함",random
+sim-0145,puzzle_healing,0.5,퍼즐,어드벤처,,mood:귀여움 · mood:밀리터리 · mood:힐링 · play:짧은플레이 · subgenre:감성퍼즐,mood:다크판타지 · play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 퍼즐 좋아함, 어드벤처 싫어함, 광고 싫어함",random
+sim-0146,indie_mood,1,RPG,,,mood:감성 · mood:스토리중심 · play:싱글 · view:2D · view:픽셀아트,bm:가챠 · play:PvP · play:자동전투,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, RPG 좋아함, 가챠 싫어함",survey
+sim-0147,broad,1,어드벤처 · RPG,,,mood:스토리중심 · mood:판타지 · view:3D,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 어드벤처·RPG 좋아함",random
+sim-0148,rpg_collector,0.5,RPG,캐주얼 · 퍼즐,,mood:판타지 · subgenre:수집형RPG · subgenre:턴제RPG,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, RPG 좋아함, 캐주얼·퍼즐 싫어함",feedback
+sim-0149,broad,3,어드벤처,,,mood:스토리중심 · mood:판타지 · view:3D,,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, 어드벤처 좋아함",random
+sim-0150,idle,2,시뮬레이션 · 전략,,,play:짧은플레이 · subgenre:방치형RPG,,,"하루 2시간, 시뮬레이션·전략 좋아함",random
+sim-0151,picky,1,어드벤처 · 슈팅,캐주얼 · 퍼즐,캐주얼 · 퍼즐,mood:스토리중심 · play:싱글,mood:귀여움 · play:PvP · play:자동전투,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 어드벤처·슈팅 좋아함, 캐주얼·퍼즐 싫어함 (설문엔 안 밝힘), 광고·가챠 싫어함",random
+sim-0152,puzzle_healing,0.5,퍼즐,,,mood:귀여움 · mood:힐링 · play:짧은플레이 · subgenre:감성퍼즐,mood:다크판타지 · play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 퍼즐 좋아함, 광고 싫어함",random
+sim-0153,casual,0.5,캐주얼 · 퍼즐,RPG,,mood:귀여움 · play:오프라인 · play:짧은플레이,play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 캐주얼·퍼즐 좋아함, RPG 싫어함, 광고 싫어함",random
+sim-0154,pvp,2,슈팅 · 액션,퍼즐,퍼즐,play:PvP · play:멀티 · play:빠른템포,mood:힐링,,"하루 2시간, 슈팅·액션 좋아함, 퍼즐 싫어함 (설문엔 안 밝힘)",survey
+sim-0155,casual,0.5,캐주얼 · 퍼즐,RPG,RPG,play:싱글 · play:오프라인 · play:짧은플레이,play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 캐주얼·퍼즐 좋아함, RPG 싫어함 (설문엔 안 밝힘), 광고 싫어함",feedback
+sim-0156,strategy,3,전략,,,mood:밀리터리 · subgenre:실시간전략,mood:귀여움,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, 전략 좋아함",survey
+sim-0157,rpg_collector,2,RPG · 어드벤처,캐주얼 · 퍼즐,,mood:판타지 · subgenre:수집형RPG · subgenre:턴제RPG · view:애니풍,,,"하루 2시간, RPG·어드벤처 좋아함, 캐주얼·퍼즐 싫어함",feedback
+sim-0158,rpg_collector,1,RPG,캐주얼 · 퍼즐,,mood:판타지 · subgenre:수집형RPG · subgenre:턴제RPG · view:애니풍,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, RPG 좋아함, 캐주얼·퍼즐 싫어함",feedback
+sim-0159,idle,1,시뮬레이션 · 전략,,,play:짧은플레이 · subgenre:방치형RPG,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 시뮬레이션·전략 좋아함",survey
+sim-0160,puzzle_healing,2,퍼즐,,,mood:귀여움 · mood:힐링 · play:짧은플레이 · subgenre:감성퍼즐,mood:다크판타지 · play:PvP,,"하루 2시간, 퍼즐 좋아함, 광고 싫어함",random
+sim-0161,f2p,1,RPG · 퍼즐,,,bm:무과금가능 · play:PvP · play:싱글,bm:가챠 · bm:광고,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, RPG·퍼즐 좋아함, 광고·가챠 싫어함",random
+sim-0162,picky,0.5,어드벤처 · 전략,캐주얼 · 퍼즐,,mood:스토리중심 · play:싱글,mood:귀여움 · play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 어드벤처·전략 좋아함, 캐주얼·퍼즐 싫어함, 광고·가챠 싫어함",random
+sim-0163,idle,0.5,시뮬레이션,퍼즐,,play:PvP · play:자동전투 · subgenre:방치형RPG,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 시뮬레이션 좋아함, 퍼즐 싫어함",feedback
+sim-0164,f2p,3,RPG,,,bm:무과금가능 · play:싱글,bm:가챠 · bm:광고,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, RPG 좋아함, 광고·가챠 싫어함",random
+sim-0165,pvp,0.5,슈팅 · 액션 · 캐주얼,퍼즐,퍼즐,play:PvP · play:멀티 · play:빠른템포,mood:힐링,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 슈팅·액션·캐주얼 좋아함, 퍼즐 싫어함 (설문엔 안 밝힘)",feedback
+sim-0166,casual,0.5,캐주얼 · 퍼즐,RPG,,mood:귀여움 · play:오프라인,play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 캐주얼·퍼즐 좋아함, RPG 싫어함, 광고 싫어함",survey
+sim-0167,idle,0.5,시뮬레이션 · 액션,,,play:자동전투 · play:짧은플레이 · subgenre:방치형RPG,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 시뮬레이션·액션 좋아함",feedback
+sim-0168,pvp,0.5,슈팅 · 액션 · 캐주얼,퍼즐 · 어드벤처,퍼즐 · 어드벤처,play:PvP · play:멀티 · play:빠른템포,mood:힐링,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 슈팅·액션·캐주얼 좋아함, 퍼즐·어드벤처 싫어함 (설문엔 안 밝힘)",survey
+sim-0169,broad,5,어드벤처,시뮬레이션,,mood:스토리중심 · mood:판타지 · view:3D,,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 5시간 이상, 어드벤처 좋아함, 시뮬레이션 싫어함",feedback
+sim-0170,idle,0.5,시뮬레이션,,,play:오프라인 · play:자동전투 · play:짧은플레이,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 시뮬레이션 좋아함",random
+sim-0171,rpg_collector,0.5,RPG,캐주얼 · 퍼즐,,mood:판타지 · subgenre:수집형RPG · subgenre:턴제RPG · view:애니풍,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, RPG 좋아함, 캐주얼·퍼즐 싫어함",feedback
+sim-0172,rpg_collector,2,RPG,캐주얼 · 퍼즐,,mood:판타지 · subgenre:수집형RPG · subgenre:턴제RPG · view:애니풍,,,"하루 2시간, RPG 좋아함, 캐주얼·퍼즐 싫어함",feedback
+sim-0173,picky,0.5,어드벤처,캐주얼 · 퍼즐,,mood:스토리중심 · play:싱글,mood:귀여움 · play:PvP · play:자동전투,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 어드벤처 좋아함, 캐주얼·퍼즐 싫어함, 광고·가챠 싫어함",random
+sim-0174,rpg_collector,3,RPG,캐주얼 · 퍼즐,캐주얼 · 퍼즐,mood:판타지 · subgenre:수집형RPG · view:애니풍,,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, RPG 좋아함, 캐주얼·퍼즐 싫어함 (설문엔 안 밝힘)",random
+sim-0175,indie_mood,3,슈팅,,,mood:감성 · play:싱글 · subgenre:실시간전략 · view:2D · view:픽셀아트,play:PvP · play:자동전투,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, 슈팅 좋아함, 가챠 싫어함",survey
+sim-0176,indie_mood,0.5,캐주얼,,,mood:감성 · mood:스토리중심 · play:싱글 · view:2D · view:픽셀아트,bm:가챠 · play:PvP · play:자동전투,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 캐주얼 좋아함, 가챠 싫어함",random
+sim-0177,strategy,2,전략 · 시뮬레이션,어드벤처,,mood:밀리터리 · play:자동전투 · subgenre:기지건설 · subgenre:실시간전략,,,"하루 2시간, 전략·시뮬레이션 좋아함, 어드벤처 싫어함",survey
+sim-0178,casual,1,캐주얼 · 퍼즐,RPG,,mood:귀여움 · play:오프라인 · play:짧은플레이 · subgenre:턴제RPG,play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 캐주얼·퍼즐 좋아함, RPG 싫어함, 광고 싫어함",random
+sim-0179,pvp,1,슈팅 · 액션 · 시뮬레이션,퍼즐 · 어드벤처,,play:PvP · play:멀티 · play:빠른템포,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 슈팅·액션·시뮬레이션 좋아함, 퍼즐·어드벤처 싫어함",feedback
+sim-0180,casual,1,캐주얼 · 퍼즐,RPG,,mood:귀여움 · play:오프라인 · play:짧은플레이 · subgenre:기지건설,play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 캐주얼·퍼즐 좋아함, RPG 싫어함, 광고 싫어함",random
+sim-0181,strategy,3,전략,시뮬레이션,,mood:밀리터리 · subgenre:기지건설 · subgenre:실시간전략,mood:귀여움,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, 전략 좋아함, 시뮬레이션 싫어함",survey
+sim-0182,pvp,5,슈팅 · 액션 · 전략,퍼즐,,play:PvP · play:멀티 · play:빠른템포 · play:오프라인,mood:힐링,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 5시간 이상, 슈팅·액션·전략 좋아함, 퍼즐 싫어함",feedback
+sim-0183,idle,1,시뮬레이션,,,play:자동전투 · play:짧은플레이 · subgenre:방치형RPG,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 시뮬레이션 좋아함",feedback
+sim-0184,strategy,2,전략,,,mood:밀리터리 · subgenre:기지건설 · subgenre:실시간전략,mood:귀여움,,"하루 2시간, 전략 좋아함",feedback
+sim-0185,indie_mood,1,액션 · 어드벤처,,,mood:감성 · mood:스토리중심 · play:싱글 · view:2D · view:픽셀아트,bm:가챠 · play:자동전투,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 액션·어드벤처 좋아함, 가챠 싫어함",feedback
+sim-0186,idle,2,시뮬레이션 · 퍼즐,캐주얼,,play:짧은플레이 · subgenre:방치형RPG,,,"하루 2시간, 시뮬레이션·퍼즐 좋아함, 캐주얼 싫어함",random
+sim-0187,broad,5,어드벤처,전략,,mood:스토리중심 · mood:판타지 · view:3D,,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 5시간 이상, 어드벤처 좋아함, 전략 싫어함",feedback
+sim-0188,rpg_collector,3,RPG,캐주얼 · 퍼즐,,mood:판타지 · subgenre:수집형RPG · view:애니풍,,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, RPG 좋아함, 캐주얼·퍼즐 싫어함",feedback
+sim-0189,puzzle_healing,3,퍼즐,,,mood:귀여움 · mood:힐링 · play:빠른템포 · play:짧은플레이 · subgenre:감성퍼즐,mood:다크판타지 · play:PvP,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, 퍼즐 좋아함, 광고 싫어함",random
+sim-0190,rpg_collector,1,RPG,캐주얼 · 퍼즐,,mood:판타지 · subgenre:수집형RPG · subgenre:턴제RPG · view:애니풍,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, RPG 좋아함, 캐주얼·퍼즐 싫어함",survey
+sim-0191,indie_mood,5,어드벤처,캐주얼,,mood:감성 · mood:스토리중심 · play:싱글 · view:2D · view:픽셀아트,bm:가챠 · play:PvP · play:자동전투,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 5시간 이상, 어드벤처 좋아함, 캐주얼 싫어함, 가챠 싫어함",survey
+sim-0192,idle,1,시뮬레이션,어드벤처,,play:자동전투 · play:짧은플레이 · subgenre:방치형RPG,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 시뮬레이션 좋아함, 어드벤처 싫어함",random
+sim-0193,picky,1,어드벤처,캐주얼 · 퍼즐,,mood:스토리중심 · play:싱글,play:PvP · play:자동전투,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 어드벤처 좋아함, 캐주얼·퍼즐 싫어함, 광고·가챠 싫어함",survey
+sim-0194,indie_mood,5,RPG,,,mood:감성 · mood:스토리중심 · play:싱글 · play:오프라인 · view:2D · view:픽셀아트,bm:가챠 · play:PvP · play:자동전투,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 5시간 이상, RPG 좋아함, 가챠 싫어함",random
+sim-0195,idle,3,시뮬레이션,,,play:자동전투 · play:짧은플레이,,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, 시뮬레이션 좋아함",feedback
+sim-0196,casual,0.5,캐주얼 · 퍼즐,RPG,,mood:귀여움 · play:오프라인 · view:3D,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 캐주얼·퍼즐 좋아함, RPG 싫어함, 광고 싫어함",random
+sim-0197,casual,1,캐주얼 · 퍼즐,RPG · 액션,,mood:귀여움 · play:오프라인 · play:짧은플레이,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 캐주얼·퍼즐 좋아함, RPG·액션 싫어함, 광고 싫어함",random
+sim-0198,f2p,1,RPG,,,bm:무과금가능 · play:싱글 · play:오프라인,bm:가챠 · bm:광고,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, RPG 좋아함, 광고·가챠 싫어함",survey
+sim-0199,idle,2,시뮬레이션,RPG,,play:자동전투 · play:짧은플레이 · subgenre:기지건설 · subgenre:방치형RPG,,,"하루 2시간, 시뮬레이션 좋아함, RPG 싫어함",random
+sim-0200,puzzle_healing,0.5,퍼즐,,,mood:귀여움 · mood:힐링 · play:짧은플레이 · subgenre:감성퍼즐,mood:다크판타지 · play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 퍼즐 좋아함, 광고 싫어함",survey
+sim-0201,picky,5,어드벤처 · 시뮬레이션,캐주얼 · 퍼즐,,mood:스토리중심 · play:싱글 · play:오프라인,mood:귀여움 · play:PvP · play:자동전투,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 5시간 이상, 어드벤처·시뮬레이션 좋아함, 캐주얼·퍼즐 싫어함, 광고·가챠 싫어함",survey
+sim-0202,f2p,1,RPG · 캐주얼,,,bm:무과금가능 · play:싱글,bm:가챠 · bm:광고,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, RPG·캐주얼 좋아함, 광고·가챠 싫어함",survey
+sim-0203,pvp,5,슈팅 · 액션,퍼즐,,mood:판타지 · play:PvP · play:멀티 · play:빠른템포,mood:힐링,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 5시간 이상, 슈팅·액션 좋아함, 퍼즐 싫어함",feedback
+sim-0204,puzzle_healing,1,퍼즐,캐주얼,캐주얼,mood:귀여움 · mood:힐링 · play:짧은플레이 · subgenre:감성퍼즐,mood:다크판타지,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 퍼즐 좋아함, 캐주얼 싫어함 (설문엔 안 밝힘), 광고 싫어함",random
+sim-0205,rpg_collector,1,RPG,캐주얼 · 퍼즐,,mood:판타지 · subgenre:수집형RPG · subgenre:턴제RPG · view:애니풍,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, RPG 좋아함, 캐주얼·퍼즐 싫어함",random
+sim-0206,broad,0.5,어드벤처 · 액션,,,mood:스토리중심 · mood:판타지 · view:3D,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 어드벤처·액션 좋아함",feedback
+sim-0207,rpg_collector,2,RPG,캐주얼 · 퍼즐,,mood:판타지 · subgenre:수집형RPG · subgenre:턴제RPG · view:2D · view:애니풍,,,"하루 2시간, RPG 좋아함, 캐주얼·퍼즐 싫어함",random
+sim-0208,casual,1,캐주얼 · 퍼즐,RPG,RPG,mood:귀여움 · play:오프라인 · play:짧은플레이,play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 캐주얼·퍼즐 좋아함, RPG 싫어함 (설문엔 안 밝힘), 광고 싫어함",random
+sim-0209,casual,0.5,캐주얼 · 퍼즐,RPG,,mood:귀여움 · play:오프라인 · play:짧은플레이,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 캐주얼·퍼즐 좋아함, RPG 싫어함, 광고 싫어함",feedback
+sim-0210,pvp,0.5,슈팅 · 액션 · 캐주얼,퍼즐,퍼즐,play:PvP · play:멀티 · play:빠른템포 · view:2D,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 슈팅·액션·캐주얼 좋아함, 퍼즐 싫어함 (설문엔 안 밝힘)",feedback
+sim-0211,strategy,5,전략,어드벤처,,mood:밀리터리 · subgenre:기지건설 · subgenre:실시간전략,mood:귀여움,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 5시간 이상, 전략 좋아함, 어드벤처 싫어함",feedback
+sim-0212,puzzle_healing,1,퍼즐 · 어드벤처,,,mood:귀여움 · mood:힐링 · play:짧은플레이 · subgenre:감성퍼즐,mood:다크판타지 · play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 퍼즐·어드벤처 좋아함, 광고 싫어함",random
+sim-0213,f2p,2,RPG,퍼즐,퍼즐,play:싱글,bm:가챠 · bm:광고,,"하루 2시간, RPG 좋아함, 퍼즐 싫어함 (설문엔 안 밝힘), 광고·가챠 싫어함",survey
+sim-0214,f2p,2,RPG,,,play:싱글 · view:픽셀아트,bm:광고,,"하루 2시간, RPG 좋아함, 광고·가챠 싫어함",feedback
+sim-0215,idle,1,시뮬레이션,,,play:자동전투 · play:짧은플레이,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 시뮬레이션 좋아함",random
+sim-0216,puzzle_healing,3,퍼즐,,,mood:귀여움 · play:짧은플레이 · subgenre:감성퍼즐,mood:다크판타지 · play:PvP,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, 퍼즐 좋아함, 광고 싫어함",random
+sim-0217,broad,5,어드벤처,,,mood:스토리중심 · mood:판타지 · view:3D,,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 5시간 이상, 어드벤처 좋아함",survey
+sim-0218,indie_mood,2,시뮬레이션,,,mood:감성 · mood:스토리중심 · play:싱글 · view:2D · view:픽셀아트,bm:가챠 · play:자동전투,,"하루 2시간, 시뮬레이션 좋아함, 가챠 싫어함",random
+sim-0219,broad,1,어드벤처 · 시뮬레이션,캐주얼,,mood:스토리중심 · mood:판타지 · view:3D,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 어드벤처·시뮬레이션 좋아함, 캐주얼 싫어함",feedback
+sim-0220,puzzle_healing,1,퍼즐,,,mood:귀여움 · mood:힐링 · play:짧은플레이 · subgenre:감성퍼즐,mood:다크판타지,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 퍼즐 좋아함, 광고 싫어함",survey
+sim-0221,strategy,5,전략,,,mood:감성 · mood:밀리터리 · subgenre:기지건설 · subgenre:실시간전략,,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 5시간 이상, 전략 좋아함",feedback
+sim-0222,indie_mood,1,슈팅,,,mood:감성 · mood:스토리중심 · play:싱글 · view:2D · view:픽셀아트,bm:가챠 · play:PvP · play:자동전투,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 슈팅 좋아함, 가챠 싫어함",feedback
+sim-0223,rpg_collector,1,RPG,캐주얼 · 퍼즐,,mood:판타지 · subgenre:수집형RPG · subgenre:실시간전략 · subgenre:턴제RPG · view:애니풍,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, RPG 좋아함, 캐주얼·퍼즐 싫어함",random
+sim-0224,broad,1,어드벤처 · 캐주얼,,,mood:판타지 · subgenre:실시간전략 · view:3D,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 어드벤처·캐주얼 좋아함",random
+sim-0225,idle,5,시뮬레이션 · 전략,,,play:자동전투 · play:짧은플레이 · subgenre:방치형RPG,,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 5시간 이상, 시뮬레이션·전략 좋아함",survey
+sim-0226,rpg_collector,1,RPG,캐주얼 · 퍼즐,,mood:판타지 · subgenre:수집형RPG · subgenre:턴제RPG · view:애니풍,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, RPG 좋아함, 캐주얼·퍼즐 싫어함",survey
+sim-0227,idle,0.5,시뮬레이션,,,play:자동전투 · play:짧은플레이 · subgenre:방치형RPG,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 시뮬레이션 좋아함",random
+sim-0228,f2p,5,RPG · 슈팅,액션,,bm:무과금가능 · play:싱글,bm:가챠 · bm:광고,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 5시간 이상, RPG·슈팅 좋아함, 액션 싫어함, 광고·가챠 싫어함",survey
+sim-0229,strategy,5,전략,,,mood:밀리터리 · subgenre:기지건설,mood:귀여움,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 5시간 이상, 전략 좋아함",survey
+sim-0230,puzzle_healing,0.5,퍼즐,,,mood:귀여움 · mood:힐링 · play:짧은플레이 · subgenre:감성퍼즐,mood:다크판타지,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 퍼즐 좋아함, 광고 싫어함",feedback
+sim-0231,strategy,1,전략,,,mood:밀리터리 · subgenre:기지건설 · subgenre:실시간전략,mood:귀여움,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 전략 좋아함",survey
+sim-0232,puzzle_healing,0.5,퍼즐,전략,,mood:귀여움 · mood:힐링 · play:짧은플레이 · subgenre:감성퍼즐 · subgenre:수집형RPG,mood:다크판타지 · play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 퍼즐 좋아함, 전략 싫어함, 광고 싫어함",survey
+sim-0233,pvp,0.5,슈팅 · 액션,퍼즐 · 어드벤처,,play:PvP · play:멀티 · play:빠른템포,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 슈팅·액션 좋아함, 퍼즐·어드벤처 싫어함",survey
+sim-0234,pvp,3,슈팅 · 액션,퍼즐,퍼즐,play:PvP · play:멀티 · play:빠른템포 · subgenre:기지건설,mood:힐링,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, 슈팅·액션 좋아함, 퍼즐 싫어함 (설문엔 안 밝힘)",feedback
+sim-0235,rpg_collector,1,RPG,캐주얼 · 퍼즐,,mood:판타지 · subgenre:수집형RPG · subgenre:턴제RPG · view:애니풍,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, RPG 좋아함, 캐주얼·퍼즐 싫어함",feedback
+sim-0236,pvp,2,슈팅 · 액션,퍼즐 · 캐주얼,,mood:스토리중심 · play:PvP · play:멀티 · play:빠른템포,mood:힐링,,"하루 2시간, 슈팅·액션 좋아함, 퍼즐·캐주얼 싫어함",survey
+sim-0237,casual,5,캐주얼 · 퍼즐,RPG,,mood:귀여움 · play:오프라인 · play:짧은플레이,play:PvP,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 5시간 이상, 캐주얼·퍼즐 좋아함, RPG 싫어함, 광고 싫어함",random
+sim-0238,idle,2,시뮬레이션,,,play:자동전투 · play:짧은플레이 · subgenre:방치형RPG,,,"하루 2시간, 시뮬레이션 좋아함",survey
+sim-0239,indie_mood,2,시뮬레이션 · 퍼즐,전략,,mood:감성 · mood:스토리중심 · mood:힐링 · play:싱글 · view:2D · view:픽셀아트,bm:가챠 · play:PvP,,"하루 2시간, 시뮬레이션·퍼즐 좋아함, 전략 싫어함, 가챠 싫어함",feedback
+sim-0240,picky,2,어드벤처,캐주얼 · 퍼즐,캐주얼 · 퍼즐,mood:스토리중심 · play:싱글,mood:귀여움 · play:PvP · play:자동전투,,"하루 2시간, 어드벤처 좋아함, 캐주얼·퍼즐 싫어함 (설문엔 안 밝힘), 광고·가챠 싫어함",survey
+sim-0241,pvp,0.5,슈팅 · 액션,퍼즐,퍼즐,play:PvP · play:멀티 · play:빠른템포,mood:힐링,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 슈팅·액션 좋아함, 퍼즐 싫어함 (설문엔 안 밝힘)",feedback
+sim-0242,rpg_collector,1,RPG · 어드벤처,캐주얼 · 퍼즐,,mood:판타지 · play:자동전투 · subgenre:수집형RPG · subgenre:턴제RPG · view:애니풍,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, RPG·어드벤처 좋아함, 캐주얼·퍼즐 싫어함",survey
+sim-0243,casual,1,캐주얼 · 퍼즐 · 액션,RPG,,mood:귀여움 · mood:힐링 · play:오프라인 · play:짧은플레이,play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 캐주얼·퍼즐·액션 좋아함, RPG 싫어함, 광고 싫어함",survey
+sim-0244,puzzle_healing,5,퍼즐,,,mood:귀여움 · mood:힐링 · play:짧은플레이 · subgenre:감성퍼즐,mood:다크판타지 · play:PvP,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 5시간 이상, 퍼즐 좋아함, 광고 싫어함",feedback
+sim-0245,casual,3,캐주얼 · 퍼즐,RPG,,mood:귀여움 · play:오프라인 · play:짧은플레이,play:PvP,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, 캐주얼·퍼즐 좋아함, RPG 싫어함, 광고 싫어함",feedback
+sim-0246,rpg_collector,1,RPG,캐주얼 · 퍼즐,,mood:판타지 · subgenre:수집형RPG · subgenre:턴제RPG · view:애니풍,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, RPG 좋아함, 캐주얼·퍼즐 싫어함",random
+sim-0247,puzzle_healing,0.5,퍼즐 · 어드벤처,,,mood:귀여움 · mood:힐링 · play:짧은플레이 · subgenre:감성퍼즐,mood:다크판타지 · play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 퍼즐·어드벤처 좋아함, 광고 싫어함",feedback
+sim-0248,casual,0.5,캐주얼 · 퍼즐,RPG · 어드벤처,,mood:귀여움 · play:오프라인 · play:짧은플레이,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 캐주얼·퍼즐 좋아함, RPG·어드벤처 싫어함, 광고 싫어함",random
+sim-0249,puzzle_healing,3,퍼즐,RPG,,mood:힐링 · play:짧은플레이 · subgenre:감성퍼즐,mood:다크판타지 · play:PvP,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, 퍼즐 좋아함, RPG 싫어함, 광고 싫어함",random
+sim-0250,idle,0.5,시뮬레이션 · 캐주얼,액션,액션,play:자동전투 · play:짧은플레이 · subgenre:방치형RPG,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 시뮬레이션·캐주얼 좋아함, 액션 싫어함 (설문엔 안 밝힘)",random
+sim-0251,rpg_collector,5,RPG · 슈팅,캐주얼 · 퍼즐,,mood:판타지 · subgenre:수집형RPG · subgenre:턴제RPG · view:애니풍,,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 5시간 이상, RPG·슈팅 좋아함, 캐주얼·퍼즐 싫어함",feedback
+sim-0252,rpg_collector,2,RPG,캐주얼 · 퍼즐,,mood:판타지 · subgenre:턴제RPG · view:애니풍,,,"하루 2시간, RPG 좋아함, 캐주얼·퍼즐 싫어함",feedback
+sim-0253,strategy,2,전략,,,mood:밀리터리 · subgenre:기지건설,mood:귀여움,,"하루 2시간, 전략 좋아함",survey
+sim-0254,f2p,5,RPG,,,bm:무과금가능 · play:싱글,bm:가챠 · bm:광고,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 5시간 이상, RPG 좋아함, 광고·가챠 싫어함",feedback
+sim-0255,idle,0.5,시뮬레이션,,,play:자동전투 · play:짧은플레이 · subgenre:방치형RPG,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 시뮬레이션 좋아함",survey
+sim-0256,strategy,2,전략,,,mood:밀리터리 · subgenre:기지건설 · subgenre:실시간전략,mood:귀여움,,"하루 2시간, 전략 좋아함",survey
+sim-0257,idle,1,시뮬레이션 · 액션,캐주얼,,play:자동전투 · play:짧은플레이 · subgenre:방치형RPG,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 시뮬레이션·액션 좋아함, 캐주얼 싫어함",random
+sim-0258,rpg_collector,0.5,RPG,캐주얼 · 퍼즐,,mood:판타지 · subgenre:수집형RPG · view:애니풍,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, RPG 좋아함, 캐주얼·퍼즐 싫어함",survey
+sim-0259,strategy,0.5,전략 · 슈팅,,,mood:밀리터리 · subgenre:기지건설 · subgenre:실시간전략,mood:귀여움,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 전략·슈팅 좋아함",survey
+sim-0260,puzzle_healing,3,퍼즐,,,mood:귀여움 · play:짧은플레이 · subgenre:감성퍼즐,mood:다크판타지,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, 퍼즐 좋아함, 광고 싫어함",survey
+sim-0261,broad,5,어드벤처,,,mood:스토리중심 · mood:판타지 · play:자동전투 · view:3D,,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 5시간 이상, 어드벤처 좋아함",random
+sim-0262,rpg_collector,3,RPG,캐주얼 · 퍼즐,,mood:판타지 · subgenre:수집형RPG · subgenre:턴제RPG · view:애니풍,,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, RPG 좋아함, 캐주얼·퍼즐 싫어함",feedback
+sim-0263,indie_mood,2,슈팅,,,mood:감성 · mood:스토리중심 · play:싱글 · view:2D · view:픽셀아트,bm:가챠 · play:PvP · play:자동전투,,"하루 2시간, 슈팅 좋아함, 가챠 싫어함",survey
+sim-0264,strategy,1,전략,슈팅,,subgenre:기지건설 · subgenre:실시간전략 · view:2D,mood:귀여움,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 전략 좋아함, 슈팅 싫어함",random
+sim-0265,strategy,2,전략 · 어드벤처,시뮬레이션,,mood:밀리터리 · subgenre:기지건설 · subgenre:실시간전략,mood:귀여움,,"하루 2시간, 전략·어드벤처 좋아함, 시뮬레이션 싫어함",random
+sim-0266,puzzle_healing,0.5,퍼즐,,,mood:귀여움 · mood:힐링 · play:짧은플레이 · subgenre:감성퍼즐,mood:다크판타지,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 퍼즐 좋아함, 광고 싫어함",feedback
+sim-0267,strategy,1,전략,,,mood:밀리터리 · subgenre:기지건설 · subgenre:실시간전략,mood:귀여움,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 전략 좋아함",survey
+sim-0268,picky,0.5,어드벤처 · RPG,캐주얼 · 퍼즐,,mood:스토리중심 · play:싱글,mood:귀여움 · play:PvP · play:자동전투,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 어드벤처·RPG 좋아함, 캐주얼·퍼즐 싫어함, 광고·가챠 싫어함",survey
+sim-0269,picky,3,어드벤처 · 액션,캐주얼 · 퍼즐,,mood:스토리중심,mood:귀여움 · play:PvP · play:자동전투,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, 어드벤처·액션 좋아함, 캐주얼·퍼즐 싫어함, 광고·가챠 싫어함",feedback
+sim-0270,strategy,3,전략,,,mood:밀리터리 · subgenre:기지건설,,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 3시간, 전략 좋아함",survey
+sim-0271,pvp,2,슈팅 · 액션 · 전략,퍼즐,퍼즐,play:PvP · play:멀티 · play:빠른템포,mood:힐링,,"하루 2시간, 슈팅·액션·전략 좋아함, 퍼즐 싫어함 (설문엔 안 밝힘)",survey
+sim-0272,puzzle_healing,0.5,퍼즐 · 액션,,,mood:귀여움 · mood:힐링 · subgenre:감성퍼즐 · subgenre:방치형RPG,mood:다크판타지,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 퍼즐·액션 좋아함, 광고 싫어함",random
+sim-0273,f2p,1,RPG · 전략,슈팅,슈팅,bm:무과금가능 · play:싱글 · view:애니풍,bm:가챠 · bm:광고,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, RPG·전략 좋아함, 슈팅 싫어함 (설문엔 안 밝힘), 광고·가챠 싫어함",feedback
+sim-0274,strategy,2,전략,RPG,,mood:밀리터리 · subgenre:기지건설 · subgenre:방치형RPG · subgenre:실시간전략,mood:귀여움,,"하루 2시간, 전략 좋아함, RPG 싫어함",survey
+sim-0275,picky,5,어드벤처,캐주얼 · 퍼즐,,mood:스토리중심 · play:싱글,mood:귀여움 · play:PvP,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 5시간 이상, 어드벤처 좋아함, 캐주얼·퍼즐 싫어함, 광고·가챠 싫어함",feedback
+sim-0276,pvp,1,슈팅 · 액션 · RPG,퍼즐,퍼즐,play:PvP · play:멀티,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 슈팅·액션·RPG 좋아함, 퍼즐 싫어함 (설문엔 안 밝힘)",survey
+sim-0277,rpg_collector,1,RPG · 전략,캐주얼 · 퍼즐,,mood:판타지 · subgenre:수집형RPG · subgenre:턴제RPG · view:3D · view:애니풍,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, RPG·전략 좋아함, 캐주얼·퍼즐 싫어함",survey
+sim-0278,idle,2,시뮬레이션,,,play:자동전투 · play:짧은플레이 · subgenre:방치형RPG,,,"하루 2시간, 시뮬레이션 좋아함",random
+sim-0279,casual,0.5,캐주얼 · 퍼즐,RPG,,mood:귀여움 · play:오프라인 · play:짧은플레이,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 캐주얼·퍼즐 좋아함, RPG 싫어함, 광고 싫어함",survey
+sim-0280,indie_mood,0.5,전략,,,mood:감성 · mood:스토리중심 · play:싱글 · view:2D · view:픽셀아트,bm:가챠 · play:PvP · play:자동전투,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 전략 좋아함, 가챠 싫어함",random
+sim-0281,casual,0.5,캐주얼 · 퍼즐,RPG,,mood:귀여움 · play:오프라인,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 캐주얼·퍼즐 좋아함, RPG 싫어함, 광고 싫어함",random
+sim-0282,picky,2,어드벤처 · 액션,캐주얼 · 퍼즐,,mood:스토리중심 · play:싱글,mood:귀여움 · play:자동전투,,"하루 2시간, 어드벤처·액션 좋아함, 캐주얼·퍼즐 싫어함, 광고·가챠 싫어함",feedback
+sim-0283,pvp,0.5,슈팅 · 액션 · 캐주얼,퍼즐,,mood:귀여움 · play:PvP · play:멀티 · play:빠른템포,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 슈팅·액션·캐주얼 좋아함, 퍼즐 싫어함",random
+sim-0284,rpg_collector,2,RPG · 액션,캐주얼 · 퍼즐,,mood:판타지 · subgenre:수집형RPG · subgenre:턴제RPG · view:애니풍 · view:픽셀아트,,,"하루 2시간, RPG·액션 좋아함, 캐주얼·퍼즐 싫어함",feedback
+sim-0285,broad,5,어드벤처 · 퍼즐,,,mood:스토리중심 · mood:판타지,,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 5시간 이상, 어드벤처·퍼즐 좋아함",feedback
+sim-0286,indie_mood,5,어드벤처,캐주얼,,mood:감성 · mood:스토리중심 · play:싱글 · view:2D · view:픽셀아트,bm:가챠 · play:자동전투,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 5시간 이상, 어드벤처 좋아함, 캐주얼 싫어함, 가챠 싫어함",feedback
+sim-0287,indie_mood,1,액션,,,mood:감성 · mood:스토리중심 · play:싱글 · view:2D · view:픽셀아트,bm:가챠 · play:PvP · play:자동전투,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 액션 좋아함, 가챠 싫어함",feedback
+sim-0288,puzzle_healing,1,퍼즐 · RPG,,,mood:귀여움 · mood:힐링 · play:짧은플레이 · subgenre:감성퍼즐,mood:다크판타지 · play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 퍼즐·RPG 좋아함, 광고 싫어함",survey
+sim-0289,rpg_collector,2,RPG,캐주얼 · 퍼즐,,mood:판타지 · subgenre:수집형RPG · subgenre:턴제RPG · view:애니풍,,,"하루 2시간, RPG 좋아함, 캐주얼·퍼즐 싫어함",feedback
+sim-0290,rpg_collector,1,RPG,캐주얼 · 퍼즐,캐주얼 · 퍼즐,mood:판타지 · play:오프라인 · subgenre:수집형RPG · subgenre:턴제RPG · view:애니풍,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, RPG 좋아함, 캐주얼·퍼즐 싫어함 (설문엔 안 밝힘)",feedback
+sim-0291,casual,1,캐주얼 · 퍼즐,RPG,,mood:귀여움 · play:오프라인 · play:짧은플레이,play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 캐주얼·퍼즐 좋아함, RPG 싫어함, 광고 싫어함",feedback
+sim-0292,rpg_collector,1,RPG,캐주얼 · 퍼즐,캐주얼 · 퍼즐,mood:판타지 · subgenre:수집형RPG · subgenre:턴제RPG · view:애니풍,,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, RPG 좋아함, 캐주얼·퍼즐 싫어함 (설문엔 안 밝힘)",random
+sim-0293,picky,5,어드벤처 · 슈팅,캐주얼 · 퍼즐,,mood:스토리중심,mood:귀여움 · play:자동전투,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 5시간 이상, 어드벤처·슈팅 좋아함, 캐주얼·퍼즐 싫어함, 광고·가챠 싫어함",random
+sim-0294,puzzle_healing,0.5,퍼즐,,,mood:귀여움 · mood:힐링 · play:자동전투 · play:짧은플레이 · subgenre:감성퍼즐,play:PvP,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 퍼즐 좋아함, 광고 싫어함",feedback
+sim-0295,puzzle_healing,2,퍼즐,시뮬레이션,,mood:귀여움 · mood:힐링 · play:짧은플레이 · subgenre:감성퍼즐,mood:다크판타지 · play:PvP,,"하루 2시간, 퍼즐 좋아함, 시뮬레이션 싫어함, 광고 싫어함",random
+sim-0296,indie_mood,2,RPG,,,mood:감성 · mood:스토리중심 · play:싱글 · view:2D · view:픽셀아트,bm:가챠 · play:PvP · play:자동전투,,"하루 2시간, RPG 좋아함, 가챠 싫어함",random
+sim-0297,indie_mood,0.5,캐주얼,,,mood:감성 · mood:스토리중심 · play:싱글 · subgenre:수집형RPG · view:2D · view:픽셀아트,bm:가챠 · play:PvP · play:자동전투,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 30분, 캐주얼 좋아함, 가챠 싫어함",random
+sim-0298,indie_mood,1,전략 · RPG,시뮬레이션,,mood:감성 · mood:스토리중심 · play:싱글 · view:2D · view:픽셀아트,bm:가챠 · play:PvP · play:자동전투,play:오프라인 · play:짧은플레이 · subgenre:방치형RPG,"하루 1시간, 전략·RPG 좋아함, 시뮬레이션 싫어함, 가챠 싫어함",survey
+sim-0299,rpg_collector,2,RPG,캐주얼 · 퍼즐,캐주얼 · 퍼즐,mood:판타지 · subgenre:수집형RPG · subgenre:턴제RPG · view:애니풍,,,"하루 2시간, RPG 좋아함, 캐주얼·퍼즐 싫어함 (설문엔 안 밝힘)",random
+sim-0300,puzzle_healing,5,퍼즐,RPG,,mood:귀여움 · play:짧은플레이 · subgenre:감성퍼즐,mood:다크판타지 · play:PvP,mood:스토리중심 · play:오픈월드 · subgenre:MMORPG,"하루 5시간 이상, 퍼즐 좋아함, RPG 싫어함, 광고 싫어함",random

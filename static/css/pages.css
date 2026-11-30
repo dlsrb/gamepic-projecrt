@@ -9,7 +9,7 @@
   scrollbar-width: none;
 }
 .slider__track::-webkit-scrollbar { display: none; }
-.slider__track > .game-card { flex: 0 0 calc((100% - 2 * var(--gap)) / 3); scroll-snap-align: start; }
+.slider__track > .game-card, .slider__track > .game-card-wrap { flex: 0 0 calc((100% - 2 * var(--gap)) / 3); scroll-snap-align: start; }
 .slider__dots { display: flex; justify-content: center; gap: 4px; margin-top: 10px; }
 .slider__dot {
   width: 24px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer;
@@ -283,3 +283,7 @@
 /* 인기 랭킹 차트 밖 구분 줄 (C12-k) */
 .rank-list li.rank-divider { padding: 12px 0 4px; font-size: 12px; color: var(--text-muted); border-top: 1px solid var(--line); }
 .rank-list li.rank-divider + li { border-top: 0; }
+
+/* 상세 "취향 아니에요" (C17-b) */
+.detail-notforme { align-self: flex-start; gap: 6px; color: var(--text-muted); }
+.detail-notforme.is-active { color: var(--text); border-color: var(--text-muted); }

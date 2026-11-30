@@ -222,6 +222,18 @@ def record_reaction(conn, user_id: str, game_id: str, type_: str) -> bool:
     return applies
 
 
+def cancel_dislike(conn, user_id: str, game_id: str) -> bool:
+    """관심 없음(취향 아니에요) 되돌리기 (C17-b): 그 게임의 가장 최근 dislike 행 하나를 지우고 점수를 재계산한다
+    (따봉 취소와 같은 방식 — 상한에 걸렸던 경우도 정확히 원래대로). 없었으면 False."""
+    row = conn.execute("SELECT id FROM reactions WHERE user_id = ? AND game_id = ? AND type = 'dislike' "
+                       "ORDER BY created_at DESC, id DESC LIMIT 1", (user_id, game_id)).fetchone()
+    if row is None:
+        return False
+    conn.execute("DELETE FROM reactions WHERE id = ?", (row["id"],))
+    recompute_scores(conn, user_id)
+    return True
+
+
 def cancel_like(conn, user_id: str, game_id: str) -> bool:
     """따봉 취소: like 행을 지우고 점수를 재계산한다 (상한에 걸렸던 경우도 정확히 원래대로). 따봉이 없었으면 False."""
     cur = conn.execute("DELETE FROM reactions WHERE user_id = ? AND game_id = ? AND type = 'like'",

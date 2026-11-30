@@ -85,12 +85,43 @@ function toastArea() {
   return area;
 }
 
-/** 화면 아래 잠깐 뜨는 알림. kind: "info" | "error" */
-export function toast(message, kind = "info", ms = 3000) {
-  const node = el("div", { class: `toast toast--${kind}`, role: kind === "error" ? "alert" : "status" }, message);
+/** 화면 아래 잠깐 뜨는 알림. kind: "info" | "error". action: { label, onClick } 이면 오른쪽에 버튼 (C17-b 되돌리기) */
+export function toast(message, kind = "info", ms = 3000, { action } = {}) {
+  const node = el("div", { class: `toast toast--${kind}${action ? " toast--action" : ""}`,
+    role: kind === "error" ? "alert" : "status" }, el("span", {}, message));
+  if (action) {
+    node.append(el("button", { type: "button", class: "toast__action", onclick: () => {
+      node.remove();
+      action.onClick();
+    } }, action.label));
+  }
   toastArea().append(node);
   setTimeout(() => node.remove(), ms);
   return node;
+}
+
+// ---------- 취향 아니에요 (C17-b) ----------
+// 서버의 관심 없음(dislike) 반응 그대로. 점수 반영은 서버 규칙대로(실험 그룹 feedback만 추천에 씀)
+export const NOT_FOR_ME = "취향 아니에요";
+export const UNDO_MS = 5000;
+
+/** 취향 아니에요 보내기 + "되돌리기" 알림 5초. onRemove: 바로(화면에서 빼기), onRestore: 되돌렸거나 실패했을 때 */
+export async function notForMe(game, { onRemove = () => {}, onRestore = () => {} } = {}) {
+  onRemove();
+  try {
+    await api("/api/reactions", { method: "POST", body: { game_id: game.id, type: "dislike" } });
+  } catch {
+    onRestore();
+    return;
+  }
+  toast(`${game.name}: 취향 아님으로 표시했어요`, "info", UNDO_MS, { action: { label: "되돌리기", onClick: async () => {
+    try {
+      await api(`/api/reactions/dislike/${encodeURIComponent(game.id)}`, { method: "DELETE" });
+      onRestore();
+    } catch {
+      // 오류 알림은 api()가 띄움
+    }
+  } } });
 }
 
 // ---------- API ----------
@@ -257,7 +288,16 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
  * 누르면 상세로. 자동 배지(C12-e)는 이름 위 작은 글자로 2개까지, 태그 칩은 maxTags개까지.
  * C12-f: 썸네일 위 "새로운 발견" 표시는 없앰 (탐색 칸도 같은 카드)
  */
-export function gameCard(game, { maxTags = 2, showMatch = true } = {}) {
+export function gameCard(game, { maxTags = 2, showMatch = true, onDismiss = null } = {}) {
+  const card = plainCard(game, { maxTags, showMatch });
+  if (!onDismiss) return card;
+  // 링크 안에 버튼을 넣을 수 없어서 감싸서 썸네일 오른쪽 위에 겹침 (C17-b)
+  return el("div", { class: "game-card-wrap" }, card,
+    el("button", { type: "button", class: "card-dismiss", "aria-label": `${game.name} ${NOT_FOR_ME}`, title: NOT_FOR_ME,
+      onclick: () => onDismiss(game) }, lineIcon("x", { size: 14, className: "line-icon" })));
+}
+
+function plainCard(game, { maxTags, showMatch }) {
   return el("a", { class: "game-card", href: pages.game(game.id) },
     el("div", { class: "game-card__thumb" }, thumbnail(game)),
     badgeRow(game.badges),
@@ -343,6 +383,9 @@ const ICON_PATHS = {
   sun: ["M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z", "M12 2v2", "M12 20v2", "m4.93 4.93 1.41 1.41", "m17.66 17.66 1.41 1.41",
     "M2 12h2", "M20 12h2", "m6.34 17.66-1.41 1.41", "m19.07 4.93-1.41 1.41"],
   back: ["m12 19-7-7 7-7", "M19 12H5"],
+  x: ["M18 6 6 18", "m6 6 12 12"],                                                  // 취향 아니에요 (C17-b)
+  eyeOff: ["M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68",
+    "M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61", "M9.88 9.88a3 3 0 1 0 4.24 4.24", "m2 2 20 20"],
 };
 
 export function lineIcon(name, { size = 16, className = "line-icon" } = {}) {

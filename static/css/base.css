@@ -285,7 +285,16 @@ button.chip { min-height: 36px; padding: 4px 14px; font-size: 14px; }
   display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 2 * var(--gap)) / 3); gap: var(--gap);
   overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px;
 }
-.game-row > .game-card { scroll-snap-align: start; }
+.game-row > .game-card, .game-row > .game-card-wrap { scroll-snap-align: start; }
+/* 취향 아니에요 버튼 (C17-b): 카드 썸네일 오른쪽 위 */
+.game-card-wrap { position: relative; min-width: 0; display: flex; flex-direction: column; }
+.card-dismiss {
+  position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; display: inline-flex; align-items: center;
+  justify-content: center; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--text-muted);
+  box-shadow: var(--shadow); opacity: 0.92;
+}
+.card-dismiss .line-icon { margin: 0; }
+.card-dismiss:hover, .card-dismiss:focus-visible { color: var(--text); opacity: 1; }
 
 /* 썸네일이 없을 때: 단색 + 이름 첫 글자 */
 .thumb-fallback {
@@ -385,6 +394,10 @@ button.chip { min-height: 36px; padding: 4px 14px; font-size: 14px; }
   animation: toast-in 0.2s ease;
 }
 .toast--error { border-left: 6px solid var(--danger); }
+/* 되돌리기 버튼이 있는 알림 (C17-b) */
+.toast--action { display: flex; align-items: center; justify-content: space-between; gap: 12px; pointer-events: auto; }
+.toast__action { flex: none; min-height: 32px; padding: 0 12px; border: 1px solid currentColor; border-radius: var(--radius-pill);
+  background: transparent; color: inherit; font-weight: 700; font-size: 14px; }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {

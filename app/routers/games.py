@@ -26,9 +26,9 @@ def _game_or_404(catalog: Catalog, game_id: str) -> dict:
     return game
 
 
-def _liked(conn: sqlite3.Connection, user_id: str, game_id: str) -> bool:
-    return conn.execute("SELECT 1 FROM reactions WHERE user_id = ? AND game_id = ? AND type = 'like'",
-                        (user_id, game_id)).fetchone() is not None
+def _liked(conn: sqlite3.Connection, user_id: str, game_id: str, type_: str = "like") -> bool:
+    return conn.execute("SELECT 1 FROM reactions WHERE user_id = ? AND game_id = ? AND type = ?",
+                        (user_id, game_id, type_)).fetchone() is not None
 
 
 @router.get("/games/{game_id}")
@@ -52,6 +52,7 @@ def game_detail(game_id: GameIdPath, user=Depends(get_user), conn: sqlite3.Conne
         "reasons": reasons(game, profile),
         "like_count": like_count(conn, game_id),
         "liked": _liked(conn, user["id"], game_id),
+        "disliked": _liked(conn, user["id"], game_id, "dislike"),  # 취향 아니에요 (C17-b)
         "rank": rank_of(conn, catalog, game_id),
     }
 
@@ -116,3 +117,11 @@ def unlike(game_id: GameIdPath, user=Depends(get_user), conn: sqlite3.Connection
     _game_or_404(Catalog(conn), game_id)
     cancelled = repo.cancel_like(conn, user["id"], game_id)
     return {"cancelled": cancelled, "like_count": like_count(conn, game_id), "liked": False}
+
+
+@router.delete("/reactions/dislike/{game_id}", dependencies=[Depends(rate_limit("reaction"))])
+def undislike(game_id: GameIdPath, user=Depends(get_user), conn: sqlite3.Connection = Depends(get_db)):
+    """취향 아니에요(관심 없음) 되돌리기 (C17-b) → 가장 최근 dislike 하나를 지우고 점수 재계산"""
+    _game_or_404(Catalog(conn), game_id)
+    cancelled = repo.cancel_dislike(conn, user["id"], game_id)
+    return {"cancelled": cancelled, "disliked": _liked(conn, user["id"], game_id, "dislike")}

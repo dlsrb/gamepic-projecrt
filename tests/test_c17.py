@@ -231,6 +231,6 @@ class HomeScreenTest(ApiTestCase):
         self.assertIn("/api/feed?section=home", text)
         self.assertIn("따봉을 누를수록 더 잘 맞는 게임만 보여 드려요", text)
         self.assertIn("인기 랭킹 보기", text)
-        self.assertIn("취향 ${minMatch}% 이상", text)                       # 제목 옆 지금 기준
-        self.assertIn("discover.hidden = false", text)                     # 새로 발견하기는 있을 때만 보임
+        self.assertIn("취향 ${match.minMatch}% 이상", text)                 # 제목 옆 지금 기준
+        self.assertIn("discover.hidden = !fresh.length", text)             # 새로 발견하기는 있을 때만 보임
         self.assertNotIn("min_match=60", text)

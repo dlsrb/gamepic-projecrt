@@ -2,7 +2,7 @@
 // 상단바(로고 / 화면 모드·프로필) → 검색창 → 인기 랭킹 상위 5개(+ 전체 보기) → 이달의 게임 → 설문 맞춤 추천(취향 80/60% 이상만, C17)
 // → 새로 발견하기(인디·신작, 비면 숨김) → 추천 순위(게임픽 추천 수) 상위 5개 → 최근 본 게임 / 하단 메뉴
 import {
-  api, bottomNav, el, emptyState, gameRow, gameSlider, lineIcon, matchBadge, pages, rankList, thumbnail, topBar,
+  api, bottomNav, el, emptyState, gameRow, gameSlider, lineIcon, matchBadge, notForMe, pages, rankList, thumbnail, topBar,
 } from "/static/js/common.js";
 
 const RANK_PREVIEW = 5;
@@ -54,32 +54,53 @@ function monthlySection() {
 // 맞춤 칸 = 태그를 믿을 만한 게임 중 취향 기준 이상만. 기준은 서버가 정함: 80% 넘는 게임이 3개 이상이면 80, 아니면 60
 // (60 미만은 없음, 다른 게임으로 채우지 않음). 제목 옆에 지금 기준, 60일 때 안내
 // 새로 발견하기 = 인디·신작 (취향 % 없이 "취향과 다를 수 있어요"), 비면 섹션째 숨김
+// 두 칸 카드 모두 "취향 아니에요"(X) → 카드 빠지고 5초 되돌리기 (C17-b)
 const LOW_NOTE = "따봉을 누를수록 더 잘 맞는 게임만 보여 드려요";
 
 function matchSections() {
   const level = el("span", { class: "section__level", hidden: true });
   const box = el("div", {}, loading());
   const discover = el("section", { class: "section", hidden: true });
-  api("/api/feed?section=home").then(({ games, min_match: minMatch, high_match: highMatch, discover: fresh }) => {
-    level.textContent = `취향 ${minMatch}% 이상`;
-    level.hidden = false;
-    const low = minMatch < highMatch;
+  let match = { games: [], minMatch: 60, highMatch: 80 };
+  let fresh = [];
+
+  // 카드의 "취향 아니에요"(C17-b): 바로 빼고, 5초 안에 되돌리면 같은 자리로
+  const dismissFrom = (list, render) => (game) => {
+    const index = list.indexOf(game);
+    notForMe(game, {
+      onRemove: () => { list.splice(index, 1); render(); },
+      onRestore: () => { if (!list.includes(game)) list.splice(Math.min(index, list.length), 0, game); render(); },
+    });
+  };
+
+  function renderMatch() {
+    const { games, minMatch, highMatch } = match;
     if (!games.length) {
       box.replaceChildren(el("div", { class: "match-empty" },
         el("p", { class: "slider-note" }, `취향에 ${minMatch}% 이상 맞는 게임이 아직 없어요. ${LOW_NOTE}`),
         el("a", { class: "btn btn--ghost match-empty__link", href: pages.ranking() }, "인기 랭킹 보기")));
-    } else if (low) {
-      box.replaceChildren(el("p", { class: "slider-note" }, LOW_NOTE), gameSlider(games));
-    } else {
-      box.replaceChildren(gameSlider(games));
+      return;
     }
-    if (fresh && fresh.length) {
-      discover.replaceChildren(
-        el("h2", { class: "section__title" }, "새로 발견하기"),
-        el("p", { class: "slider-note" }, "인디·신작 게임이에요. 취향과 다를 수 있어요"),
-        gameRow(fresh, { showMatch: false }));
-      discover.hidden = false;
-    }
+    const slider = gameSlider(games, { onDismiss: dismissFrom(games, renderMatch) });
+    box.replaceChildren(...(minMatch < highMatch ? [el("p", { class: "slider-note" }, LOW_NOTE)] : []), slider);
+  }
+
+  function renderDiscover() {
+    discover.hidden = !fresh.length;   // 비면 섹션째 숨김
+    if (!fresh.length) return;
+    discover.replaceChildren(
+      el("h2", { class: "section__title" }, "새로 발견하기"),
+      el("p", { class: "slider-note" }, "인디·신작 게임이에요. 취향과 다를 수 있어요"),
+      gameRow(fresh, { showMatch: false, onDismiss: dismissFrom(fresh, renderDiscover) }));
+  }
+
+  api("/api/feed?section=home").then((data) => {
+    match = { games: data.games, minMatch: data.min_match, highMatch: data.high_match };
+    fresh = data.discover || [];
+    level.textContent = `취향 ${match.minMatch}% 이상`;
+    level.hidden = false;
+    renderMatch();
+    renderDiscover();
   }).catch(() => box.replaceChildren(emptyState("맞춤 추천을 불러오지 못했어요")));
   const head = el("div", { class: "section__head section__head--start" },
     el("h2", { class: "section__title" }, "설문 맞춤 추천"), level);
