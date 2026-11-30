@@ -33,6 +33,7 @@ class SurveyMapTest(unittest.TestCase):
         self.addCleanup(self.conn.close)
         self.conn.executescript(init_db.SCHEMA)
         init_db.load_games(self.conn, json.loads(init_db.GAMES_JSON.read_text(encoding="utf-8")))
+        init_db.backfill_tag_source(self.conn)  # 실제 DB처럼 직접 넣은 게임 = human (C17: 장르 필터는 검수 게임 기준)
         self.conn.execute("INSERT INTO users (id) VALUES (?)", (USER,))
         self.questions = survey_map.resolved_questions(self.conn)
         self.games = repo.load_games(self.conn)

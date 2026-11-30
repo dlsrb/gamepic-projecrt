@@ -45,6 +45,12 @@ MATCH_MAX = 99
 MATCH_MIN_TAGS = 4
 # 홈 슬라이드의 기준(min_match) 통과 칸에는 태그가 이보다 적은 게임을 넣지 않는다 (C8-a). 대체 동작·탐색 칸은 상관없음
 HOME_MIN_TAGS = 4
+# 홈 "설문 맞춤 추천" (C17): 취향 이 % 이상인 게임만, 모자라면 모자란 대로 (탐색·대체 동작·미검수 채우기 없음)
+HOME_MIN_MATCH = 80
+HOME_TAG_SOURCES = ("human", "ai")   # 이 칸엔 태그가 검수된 게임만 (태그 적은 미검수 게임의 % 부풀림 방지)
+HOME_MATCH_LIMIT = 9
+# 홈 "새로 발견하기" (C17, 전 탐색 칸): 인디·신작 중 이 수만큼, 취향 % 표시 없음
+DISCOVER_LIMIT = 6
 
 # 상세 "비슷한 게임" 순서 = 이 게임과의 유사도 % × 앞 + 내 취향 % × 뒤 (C7-e)
 SIMILAR_BLEND_RATIO = (0.6, 0.4)

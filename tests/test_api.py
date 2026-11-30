@@ -40,6 +40,7 @@ class ApiTestCase(unittest.TestCase):
         with get_connection(self.db_path) as conn:
             conn.executescript(init_db.SCHEMA)
             init_db.load_games(conn, json.loads(init_db.GAMES_JSON.read_text(encoding="utf-8")))
+            init_db.backfill_tag_source(conn)  # 실제 DB처럼 직접 넣은 게임 = human (C17)
 
         def _test_db():
             with get_connection(self.db_path) as conn:

@@ -27,16 +27,28 @@ def load_questions() -> list[dict] | None:
     return json.loads(config.SURVEY_PATH.read_text(encoding="utf-8"))["questions"]
 
 
+# C17: 세부 장르 → 장르 필터는 태그가 검수된 게임(human·ai)만 보고 정함. 자동 태그(auto·store)가 다른 장르 게임에
+# 세부 장르를 붙이면 장르 필터가 전 장르로 넓어져 사실상 꺼지던 문제 (C16 docs/scale_notes.md 1번). None이면 전에처럼 모든 게임
+GENRE_FILTER_SOURCES: tuple[str, ...] | None = ("human", "ai")
+
+
 def _tag_genres(conn: sqlite3.Connection) -> dict[tuple[str, str], list[str]]:
-    """(종류, 태그) → 그 태그를 가진 게임들의 장르 목록"""
+    """(종류, 태그) → 그 태그를 가진 게임들의 장르 목록 (검수된 게임만, GENRE_FILTER_SOURCES)"""
+    where, params = "", ()
+    if GENRE_FILTER_SOURCES:
+        where = f"WHERE gm.tag_source IN ({', '.join('?' * len(GENRE_FILTER_SOURCES))})"
+        params = tuple(GENRE_FILTER_SOURCES)
     rows = conn.execute(
-        """
+        f"""
         SELECT t.category, t.name, g.name AS genre FROM tags t
         JOIN game_tags gt ON gt.tag_id = t.id
+        JOIN games gm ON gm.id = gt.game_id
         JOIN game_tags gg ON gg.game_id = gt.game_id
         JOIN tags g ON g.id = gg.tag_id AND g.category = 'genre'
+        {where}
         ORDER BY t.id, gg.rowid
-        """
+        """,
+        params,
     )
     result: dict[tuple[str, str], list[str]] = {}
     for row in rows:

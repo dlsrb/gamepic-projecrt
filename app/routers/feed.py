@@ -10,7 +10,9 @@ from app import rankings
 from app.db import get_db
 from app.reco import reco_config
 from app.deps import get_user
-from app.services import Catalog, card, first_sentence, match_feed, profile_for, ranking, tag_names
+from app.services import (
+    Catalog, card, discover_feed, first_sentence, home_match, match_feed, profile_for, ranking, tag_names,
+)
 
 router = APIRouter(prefix="/api", tags=["홈"])
 
@@ -20,7 +22,7 @@ RANKING_SIZE = 10
 
 
 @router.get("/feed")
-def feed(section: Literal["match", "new", "popular"] = "match",
+def feed(section: Literal["match", "home", "new", "popular"] = "match",
          limit: int = Query(FEED_DEFAULT, ge=1, le=FEED_MAX),
          min_match: int = Query(0, ge=0, le=100),
          offset: int = Query(0, ge=0, le=10_000),
@@ -33,8 +35,16 @@ def feed(section: Literal["match", "new", "popular"] = "match",
          순서 (C8-a): 이름에 한글이 있거나 별점 수 1개 이상인 게임 먼저 → 나머지, 각 묶음 안에서 최신순
     offset: new·popular에서 앞의 몇 개를 건너뛸지 ("더 보기", C8-b). match에는 쓰지 않음. 응답 has_more
     추천 순위(따봉 수)는 /api/ranking 그대로
+    home (C17, 홈 화면이 씀): 취향 HOME_MIN_MATCH(80)% 이상 + 태그 검수(human·ai) + 태그 4개 이상만, 모자라면 모자란 대로
+          (limit 기본 9). count = 기준을 넘는 게임 수. discover = "새로 발견하기" 인디·신작 (취향 % 없음, 비선호 제외)
+          match는 그대로 둠 (시뮬레이션·예전 화면 호환)
     """
     catalog = Catalog(conn)
+    if section == "home":
+        games, count = home_match(conn, user, catalog, min(limit, reco_config.HOME_MATCH_LIMIT))
+        discover = discover_feed(conn, user, catalog, reco_config.DISCOVER_LIMIT, skip={g["id"] for g in games})
+        return {"section": section, "games": games, "count": count, "min_match": reco_config.HOME_MIN_MATCH,
+                "discover": discover}
     if section == "match":
         games, fallback = match_feed(conn, user, catalog, limit, min_match)
         return {"section": section, "games": games, "fallback": fallback}

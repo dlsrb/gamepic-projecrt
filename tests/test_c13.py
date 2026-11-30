@@ -91,7 +91,7 @@ class McpToolsTest(ApiTestCase):
 
     def test_recommend_checked_first(self):
         conn = self.db()
-        conn.execute("UPDATE games SET source = 'auto', tags_checked = 0 WHERE id IN ('hsr', 'epic7', 'summoners', 'darkest', "
+        conn.execute("UPDATE games SET source = 'auto', tags_checked = 0, tag_source = 'auto' WHERE id IN ('hsr', 'epic7', 'summoners', 'darkest', "
                      "'genshin', 'odin', 'lineagem', 'dnfm', 'chrono')")
         conn.commit()
         games = tools.recommend_games(self.ro, ["턴제RPG"], limit=10)["games"]

@@ -18,6 +18,9 @@
 .slider__dot::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--line); transition: width .2s; }
 .slider__dot[aria-current="true"]::before { width: 18px; border-radius: 4px; background: var(--accent-strong); }
 .slider-note { margin: 0 0 8px; font-size: 12px; color: var(--text-muted); }
+/* 홈 맞춤 칸이 비었을 때 (C17): 안내 + 인기 랭킹 링크 */
+.match-empty { padding: 4px 0 8px; }
+.match-empty__link { min-height: 40px; font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { .slider__dot::before { transition: none; } }
 /* 상세 댓글 (C8-c). 본문은 textContent + pre-wrap (줄바꿈만 살리고 HTML로 넣지 않음) */
 .btn--small { min-height: 36px; padding: 0 14px; font-size: 14px; }

@@ -10,7 +10,9 @@ import sqlite3
 
 from app import config
 from app.reco import repository as repo
-from app.reco.reco_config import CHECKED_MIN_CANDIDATES, EXPLORE_RATIO, FILL_SCORE_STEP, HOME_MIN_TAGS
+from app.reco.reco_config import (
+    CHECKED_MIN_CANDIDATES, EXPLORE_POOL, EXPLORE_RATIO, FILL_SCORE_STEP, HOME_MIN_MATCH, HOME_MIN_TAGS, HOME_TAG_SOURCES,
+)
 from app.reco.recommender import (
     FEATURE_FIELDS, UserProfile, build_profile, game_features, label_of, match_percent, passes_filter, reasons,
     recommend, score, set_best_score,
@@ -244,6 +246,43 @@ def match_feed(conn: sqlite3.Connection, user: sqlite3.Row, catalog: Catalog, k:
     rest = [g for g in games if g["id"] not in chosen]
     explore = recommend(rest, profile, k=n_explore, explore_ratio=1.0) if n_explore else []
     return cards(checked_first(main) + explore), False
+
+
+# ---------- 홈 "설문 맞춤 추천" · "새로 발견하기" (C17) ----------
+def home_eligible(catalog: Catalog, game: dict, profile: UserProfile) -> bool:
+    """홈 맞춤 칸에 들어갈 수 있는 게임: 태그 검수(human·ai) + 태그 HOME_MIN_TAGS개 이상 + 후보 거르기 통과 + 취향 HOME_MIN_MATCH% 이상.
+    태그가 적은 미검수 게임은 하나만 맞아도 %가 부풀어서 뺌 (C17-2)"""
+    return (catalog.rows[game["id"]]["tag_source"] in HOME_TAG_SOURCES
+            and len(game_features(game)) >= HOME_MIN_TAGS
+            and passes_filter(game, profile)
+            and match_percent(game, profile) >= HOME_MIN_MATCH)
+
+
+def home_match(conn: sqlite3.Connection, user: sqlite3.Row, catalog: Catalog, k: int) -> tuple[list[dict], int]:
+    """(카드, 기준을 넘는 게임 수). 취향 HOME_MIN_MATCH% 이상만 — 탐색·대체 동작·미검수 채우기 없음, 모자라면 모자란 대로 (C17-1).
+    순서: 엔진 점수 순 (random 그룹은 지금처럼 무작위)"""
+    profile = profile_for(conn, user, catalog)
+    passed = [g for g in catalog.games if home_eligible(catalog, g, profile)]
+    if user["exp_group"] == "random":
+        picked = random.sample(passed, min(k, len(passed)))
+    else:
+        picked = sorted(passed, key=lambda g: -score(g, profile))[:k]
+    return [card(catalog, g, profile, slot="추천", reasons=reasons(g, profile)) for g in picked], len(passed)
+
+
+def discover_feed(conn: sqlite3.Connection, user: sqlite3.Row, catalog: Catalog, k: int,
+                  skip: set[str] = frozenset()) -> list[dict]:
+    """"새로 발견하기" (C17-4, 전 탐색 칸): 인디·신작 게임 중 후보 거르기(이미 본 게임·장르·비선호와 연관 태그) 통과,
+    점수가 양수인 것의 상위 EXPLORE_POOL개 안에서 무작위 k개. 홈 맞춤 칸에 나온 게임(skip)은 뺌. 취향 %는 안 보냄"""
+    profile = profile_for(conn, user, catalog)
+
+    def fresh(game: dict) -> bool:
+        return bool(game["indie"]) or bool({"신작", "인디"} & set(catalog.badges.of(game["id"])))
+
+    pool = [g for g in catalog.games if g["id"] not in skip and fresh(g) and passes_filter(g, profile)]
+    ranked = [g for g in sorted(pool, key=lambda g: -score(g, profile)) if score(g, profile) > 0][:EXPLORE_POOL]
+    picked = [ranked[i] for i in sorted(random.sample(range(len(ranked)), min(k, len(ranked))))]
+    return [card(catalog, g, None, slot="탐색", reasons=reasons(g, profile)) for g in picked]
 
 
 # ---------- 취향 요약 ----------

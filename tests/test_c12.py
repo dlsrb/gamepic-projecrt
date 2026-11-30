@@ -142,7 +142,7 @@ class HomeOrderTest(unittest.TestCase):
         text = (BASE / "static" / "js" / "home.js").read_text(encoding="utf-8")
         block = text[text.index("app.append("):]
         order = [block.index(f"{name}()") for name in
-                 ("searchBox", "popularSection", "monthlySection", "matchSection", "likesSection", "historySection")]
+                 ("searchBox", "popularSection", "monthlySection", "matchSections", "likesSection", "historySection")]
         self.assertEqual(order, sorted(order))   # 검색 → 인기 랭킹 → 이달의 게임 → 맞춤 추천 → 추천 순위 → 최근 본 게임
 
 

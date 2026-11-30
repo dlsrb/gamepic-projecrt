@@ -1,11 +1,11 @@
 // 홈 (4.4 ②, C8-b 정리 → C12-b 순서)
-// 상단바(로고 / 화면 모드·프로필) → 검색창 → 인기 랭킹 상위 5개(+ 전체 보기) → 이달의 게임 → 설문 맞춤 추천(슬라이드)
-// → 추천 순위(게임픽 추천 수) 상위 5개 → 최근 본 게임 / 하단 메뉴
+// 상단바(로고 / 화면 모드·프로필) → 검색창 → 인기 랭킹 상위 5개(+ 전체 보기) → 이달의 게임 → 설문 맞춤 추천(취향 80% 이상만, C17)
+// → 새로 발견하기(인디·신작, 비면 숨김) → 추천 순위(게임픽 추천 수) 상위 5개 → 최근 본 게임 / 하단 메뉴
 import {
   api, bottomNav, el, emptyState, gameRow, gameSlider, lineIcon, matchBadge, pages, rankList, thumbnail, topBar,
 } from "/static/js/common.js";
 
-const MATCH_LIMIT = 9, MIN_MATCH = 60;  // C8-a: 70 → 60 (서버가 태그 3개 이하 게임은 기준 통과 칸에서 뺌)
+const FEW_MATCHES = 2;  // C17: 맞춤 칸이 이 수 이하면 안내 줄 (기준 %·칸 수는 서버 reco_config가 정함)
 const RANK_PREVIEW = 5;
 const app = document.getElementById("app");
 
@@ -51,18 +51,32 @@ function monthlySection() {
   return el("section", { class: "section" }, title, box);
 }
 
-// ---------- 설문 맞춤 추천 (C7-d·C8-a: 취향 60% 이상·태그 4개 이상, 3장씩 자동 슬라이드, 최대 9장) ----------
-function matchSection() {
-  const box = el("div");
-  api(`/api/feed?section=match&limit=${MATCH_LIMIT}&min_match=${MIN_MATCH}`).then(({ games, fallback }) => {
-    const slider = gameSlider(games, { empty: "조건에 맞는 게임이 없어요. 설정에서 비선호를 줄일 수 있어요" });
-    if (fallback && games.length) {
-      box.replaceChildren(el("p", { class: "slider-note" }, `취향 ${MIN_MATCH}% 이상인 게임이 적어 가까운 순서로 보여요`), slider);
+// ---------- 설문 맞춤 추천 + 새로 발견하기 (C17) ----------
+// 맞춤 칸 = 취향 80% 이상·태그 검수된 게임만, 모자라면 모자란 대로 (다른 게임으로 채우지 않음)
+// 새로 발견하기 = 인디·신작 (취향 % 없이 "취향과 다를 수 있어요"), 비면 섹션째 숨김
+function matchSections() {
+  const box = el("div", {}, loading());
+  const discover = el("section", { class: "section", hidden: true });
+  api("/api/feed?section=home").then(({ games, count, min_match: minMatch, discover: fresh }) => {
+    const note = `취향에 ${minMatch}% 이상 맞는 게임이 아직 ${count}개예요. 따봉을 누를수록 더 정확해져요`;
+    if (!games.length) {
+      box.replaceChildren(el("div", { class: "match-empty" },
+        el("p", { class: "slider-note" }, note),
+        el("a", { class: "btn btn--ghost match-empty__link", href: pages.ranking() }, "인기 랭킹 보기")));
+    } else if (games.length <= FEW_MATCHES) {
+      box.replaceChildren(el("p", { class: "slider-note" }, note), gameSlider(games));
     } else {
-      box.replaceChildren(slider);
+      box.replaceChildren(gameSlider(games));
     }
-  });
-  return section("설문 맞춤 추천", box);
+    if (fresh && fresh.length) {
+      discover.replaceChildren(
+        el("h2", { class: "section__title" }, "새로 발견하기"),
+        el("p", { class: "slider-note" }, "인디·신작 게임이에요. 취향과 다를 수 있어요"),
+        gameRow(fresh, { showMatch: false }));
+      discover.hidden = false;
+    }
+  }).catch(() => box.replaceChildren(emptyState("맞춤 추천을 불러오지 못했어요")));
+  return [section("설문 맞춤 추천", box), discover];
 }
 
 // ---------- 추천 순위 상위 5개 (게임픽 추천 수, 전체는 랭킹 페이지) ----------
@@ -100,7 +114,7 @@ async function start() {
     searchBox(),
     popularSection(),
     monthlySection(),
-    matchSection(),
+    ...matchSections(),
     likesSection(),
     historySection(),
   );
