@@ -10,7 +10,7 @@ replit-object-storage==1.0.2; python_version < "3.13"
 httpx==0.28.1
 
 # 게임 아이콘 96px WebP로 줄이기 (C19-b)
-pillow==11.3.0
+pillow==13.0.0
 
 # 트랙 A: 리뷰 크롤러 (Gemini 작성)
 google-play-scraper==1.2.7
