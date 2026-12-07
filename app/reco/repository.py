@@ -95,7 +95,7 @@ def load_survey(conn, user_id: str) -> dict:
     answers = {k: v for k, v in rows.items() if k not in SURVEY_KEYS}
     survey = {}
     if answers:
-        questions = survey_map.resolved_questions(conn)
+        questions = survey_map.engine_questions(conn)   # C19-a: 캐시 (게임·태그·설문 파일이 바뀌면 다시)
         if questions is not None:
             survey = survey_map.to_engine(questions, answers)
     survey.update({k: v for k, v in rows.items() if k in SURVEY_KEYS})

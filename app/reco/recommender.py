@@ -25,11 +25,16 @@ from app.reco.reco_config import (
 )
 
 FEATURE_FIELDS = ["genre", "subgenre", "view", "play", "mood", "bm"]
+FEATURES_KEY = "_features"   # 미리 계산한 태그 목록 (튜플, 화면에는 안 나감)
 
 
 # ---------- 데이터 ----------
 def game_features(game: dict) -> list[str]:
-    """게임 하나를 '종류:태그' 목록으로 바꾼다. 예: ['genre:RPG', 'subgenre:턴제RPG', 'view:2D', ...]"""
+    """게임 하나를 '종류:태그' 목록으로 바꾼다. 예: ['genre:RPG', 'subgenre:턴제RPG', 'view:2D', ...]
+    C19-a: 캐시된 게임 목록(repository.load_games)은 FEATURES_KEY에 미리 계산해 둠 → 그대로 복사해 돌려줌"""
+    cached = game.get(FEATURES_KEY)
+    if cached is not None:
+        return list(cached)
     feats = []
     for cat in FEATURE_FIELDS:
         values = game.get(cat, [])

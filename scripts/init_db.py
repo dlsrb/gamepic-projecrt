@@ -44,6 +44,7 @@ CREATE TABLE IF NOT EXISTS {name} (
     review_status      TEXT NOT NULL DEFAULT 'ok' CHECK (review_status IN ('ok', 'pending', 'rejected')),
     tags_checked       INTEGER NOT NULL DEFAULT 0 CHECK (tags_checked IN (0, 1)),  -- 자동 수집 게임의 태그를 사람이 검수함 (C12-a)
     tag_source         TEXT NOT NULL DEFAULT 'auto' CHECK (tag_source IN ('auto', 'store', 'ai', 'human')),  -- 태그를 누가 붙였나 (C12-j)
+    search_text        TEXT,                               -- 검색용 전체 설명 (화면엔 안 보임, C19-c)
     updated_at         TEXT                             -- 스토어 정보 마지막 갱신 (UTC, YYYY-MM-DD HH:MM:SS)
 );"""
 
@@ -163,6 +164,24 @@ CREATE TABLE IF NOT EXISTS sync_runs (                  -- 스토어 자동 수�
     failed      INTEGER NOT NULL DEFAULT 0,
     note        TEXT
 );
+
+-- 게임 목록 캐시 버전 (C19-a): games·game_tags·tags가 바뀌면 트리거가 version을 올림 → 서버가 목록을 다시 읽음.
+-- 수집·태그 가져오기·검수 승인·다른 프로세스(CLI)에서 바꿔도 모두 걸림. token = 이 DB 파일마다 다른 값
+CREATE TABLE IF NOT EXISTS catalog_meta (
+    id      INTEGER PRIMARY KEY CHECK (id = 1),
+    version INTEGER NOT NULL DEFAULT 0,
+    token   TEXT NOT NULL
+);
+INSERT OR IGNORE INTO catalog_meta (id, version, token) VALUES (1, 0, lower(hex(randomblob(8))));
+CREATE TRIGGER IF NOT EXISTS catalog_bump_games_insert AFTER INSERT ON games BEGIN UPDATE catalog_meta SET version = version + 1 WHERE id = 1; END;
+CREATE TRIGGER IF NOT EXISTS catalog_bump_games_update AFTER UPDATE ON games BEGIN UPDATE catalog_meta SET version = version + 1 WHERE id = 1; END;
+CREATE TRIGGER IF NOT EXISTS catalog_bump_games_delete AFTER DELETE ON games BEGIN UPDATE catalog_meta SET version = version + 1 WHERE id = 1; END;
+CREATE TRIGGER IF NOT EXISTS catalog_bump_game_tags_insert AFTER INSERT ON game_tags BEGIN UPDATE catalog_meta SET version = version + 1 WHERE id = 1; END;
+CREATE TRIGGER IF NOT EXISTS catalog_bump_game_tags_update AFTER UPDATE ON game_tags BEGIN UPDATE catalog_meta SET version = version + 1 WHERE id = 1; END;
+CREATE TRIGGER IF NOT EXISTS catalog_bump_game_tags_delete AFTER DELETE ON game_tags BEGIN UPDATE catalog_meta SET version = version + 1 WHERE id = 1; END;
+CREATE TRIGGER IF NOT EXISTS catalog_bump_tags_insert AFTER INSERT ON tags BEGIN UPDATE catalog_meta SET version = version + 1 WHERE id = 1; END;
+CREATE TRIGGER IF NOT EXISTS catalog_bump_tags_update AFTER UPDATE ON tags BEGIN UPDATE catalog_meta SET version = version + 1 WHERE id = 1; END;
+CREATE TRIGGER IF NOT EXISTS catalog_bump_tags_delete AFTER DELETE ON tags BEGIN UPDATE catalog_meta SET version = version + 1 WHERE id = 1; END;
 """.replace("{games_table}", GAMES_TABLE.format(name="games"))
 
 # 나중에 추가한 컬럼: 이미 만들어진 DB에도 붙인다 (테이블, 컬럼, 타입)
@@ -185,6 +204,9 @@ ADDED_COLUMNS = (
     ("games", "tags_checked", "INTEGER NOT NULL DEFAULT 0 CHECK (tags_checked IN (0, 1))"),
     # C12-j
     ("games", "tag_source", "TEXT NOT NULL DEFAULT 'auto' CHECK (tag_source IN ('auto', 'store', 'ai', 'human'))"),
+    # C19: 검색용 전체 설명(화면엔 안 보임), 장르별 차트를 돈 수집인지 (주 1회)
+    ("games", "search_text", "TEXT"),
+    ("sync_runs", "genre_charts", "INTEGER NOT NULL DEFAULT 0"),
 )
 
 TABLES = (
@@ -271,6 +293,7 @@ def migrate_games_tier(conn) -> bool:
         problems = conn.execute("PRAGMA foreign_key_check").fetchall()
         if problems:
             raise RuntimeError(f"외래 키 검사 실패: {problems[:5]}")
+        conn.executescript(SCHEMA)   # C19-a: 표를 새로 만들면 games 트리거가 사라져서 다시 붙임
     finally:
         conn.execute("PRAGMA foreign_keys = ON")
     return True

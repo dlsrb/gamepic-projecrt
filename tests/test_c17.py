@@ -114,11 +114,26 @@ class HomeThresholdTest(HomeCase):
 
 
 class HomeTrustTest(HomeCase):
-    def make_unchecked(self, game_id, installs=None, ratings=None):
+    def make_unchecked(self, game_id, installs=None, ratings=None, source="store"):
         conn = self.db()
-        conn.execute("UPDATE games SET source = 'auto', tags_checked = 0, tag_source = 'auto', installs = ?, "
-                     "store_rating_count = ? WHERE id = ?", (installs, ratings, game_id))
+        conn.execute("UPDATE games SET source = 'auto', tags_checked = 0, tag_source = ?, installs = ?, "
+                     "store_rating_count = ? WHERE id = ?", (source, installs, ratings, game_id))
         conn.commit()
+
+    def keep_tags(self, game_id, n):
+        conn = self.db()
+        keep = conn.execute("SELECT gt.rowid FROM game_tags gt JOIN tags t ON t.id = gt.tag_id WHERE gt.game_id = ? "
+                            "ORDER BY t.category = 'genre' DESC, gt.rowid LIMIT ?", (game_id, n)).fetchall()
+        conn.execute(f"DELETE FROM game_tags WHERE game_id = ? AND rowid NOT IN ({','.join('?' * len(keep))})",
+                     (game_id, *[r[0] for r in keep]))
+        conn.commit()
+
+    def rpg_with_many_tags(self, n=2):
+        """태그 HOME_MIN_TAGS개 이상인 RPG (미검수로 바꿔 씀)"""
+        catalog = services.Catalog(self.db())
+        ids = [g for g in RPG if g not in CUTE_RPG and len(game_features(catalog.get(g))) >= cfg.HOME_MIN_TAGS]
+        self.assertGreaterEqual(len(ids), n)
+        return ids[:n]
 
     def shown(self, game_id) -> bool:
         return game_id in {g["id"] for g in self.home()["games"]}
@@ -131,7 +146,7 @@ class HomeTrustTest(HomeCase):
         self.assertFalse(self.shown(a))
 
     def test_unchecked_popular_allowed(self):
-        a, b, *_ = self.rpg_with_tags()
+        a, b = self.rpg_with_many_tags()
         self.make_unchecked(a, installs=cfg.HOME_UNCHECKED_MIN_INSTALLS)
         self.make_unchecked(b, installs=10, ratings=cfg.HOME_UNCHECKED_MIN_RATINGS)
         self.percent.update({a: 95, b: 95})
@@ -139,15 +154,17 @@ class HomeTrustTest(HomeCase):
         self.assertTrue(self.shown(a))                                     # 설치 1만 이상
         self.assertTrue(self.shown(b))                                     # 별점 수 100 이상
 
+    def test_unchecked_auto_source_allowed(self):
+        a, _ = self.rpg_with_many_tags()
+        self.make_unchecked(a, installs=10_000_000, source="auto")          # C19-e에서 되돌림: 자동 태그 게임도 됨
+        self.percent[a] = 99
+        self.start()
+        self.assertTrue(self.shown(a))
+
     def test_few_tags_excluded_even_if_popular(self):
         a, *_ = self.rpg_with_tags()
         self.make_unchecked(a, installs=10_000_000)
-        conn = self.db()
-        keep = conn.execute("SELECT gt.rowid FROM game_tags gt JOIN tags t ON t.id = gt.tag_id WHERE gt.game_id = ? "
-                            "ORDER BY t.category = 'genre' DESC, gt.rowid LIMIT ?", (a, cfg.HOME_MIN_TAGS - 1)).fetchall()
-        conn.execute(f"DELETE FROM game_tags WHERE game_id = ? AND rowid NOT IN ({','.join('?' * len(keep))})",
-                     (a, *[r[0] for r in keep]))
-        conn.commit()
+        self.keep_tags(a, cfg.HOME_MIN_TAGS - 1)
         self.percent[a] = 99
         self.start()
         self.assertFalse(self.shown(a))

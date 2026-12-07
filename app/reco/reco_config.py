@@ -55,6 +55,18 @@ HOME_TAG_SOURCES = ("human", "ai")   # 태그가 검수된 게임은 이 칸에 
 HOME_UNCHECKED_MIN_INSTALLS = 10_000
 HOME_UNCHECKED_MIN_RATINGS = 100
 HOME_MATCH_LIMIT = 9
+# 검색·배지 "콜라보" (C19-c, C19-e에서 좁힘): 전체 설명(games.search_text)에 이 말이 있으면 배지 ("x 콜라보"도 "콜라보"로 걸림).
+# "원작"·"IP"·"collab" 단독은 뺌 (자기 게임의 원래 버전·collaborative 오탐이 많아서). 대소문자 구분 단어 목록은 비움
+COLLAB_KEYWORDS = ("콜라보", "콜라보레이션", "collaboration")
+COLLAB_WORDS_CASE: tuple[str, ...] = ()
+# C19-e 마무리: 원작 종류(웹소설·소설·웹툰·만화·애니·애니메이션)와 "원작"이 같은 설명에 함께 있으면 콜라보(IP 원작) 배지.
+# 단독 "원작"은 계속 제외 (자기 게임 원래 버전이라는 뜻이 많아서). 소설가·애니풍·애니멀·애니팡은 원작 종류로 안 봄
+COLLAB_SOURCE_PATTERN = r"웹소설|웹툰|만화|애니메이션|(?<!소)소설(?!가)|애니(?!풍|멀|팡)"
+COLLAB_SOURCE_WORD = "원작"
+# 키워드는 맞지만 콜라보가 아닌 게임 (본인 확인, 12/7): 한게임 섯다&맞고("홀덤과 섯다의 콜라보"),
+# 나의 예쁜 딸 키우기(개발사 이름 콜라보에어), Rap Star(게임 안 "아티스트와 콜라보" 기능)
+COLLAB_EXCLUDE_IDS = ("NHNEnt-MSudda", "collaboair-urideal", "withus-lifesimulation")
+
 # 홈 "새로 발견하기" (C17, 전 탐색 칸): 인디·신작 중 이 수만큼, 취향 % 표시 없음
 DISCOVER_LIMIT = 6
 

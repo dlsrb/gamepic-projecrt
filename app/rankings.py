@@ -15,7 +15,7 @@ from app.reco import reco_config as cfg
 from app.reco.recommender import game_features, match_percent
 
 ALL, PLAY, IOS = "all", "play", "ios"
-BADGE_ORDER = ("신작", "인기", "급상승", "인디")
+BADGE_ORDER = ("신작", "인기", "급상승", "인디", "콜라보")   # 콜라보: C19-c
 NO_RANK = 10_000
 
 
@@ -118,6 +118,8 @@ class BadgeBook:
             "인기": set(popular_ids),
             "급상승": set() if self.collecting else set(top_surge),
             "인디": {gid for gid, row in catalog.rows.items() if is_indie(row)},
+            # C19-c: 설명에 콜라보·원작·IP (Catalog 캐시에 한 번 계산). 직접 만든 Catalog가 아니면 비움
+            "콜라보": set(getattr(getattr(catalog, "data", None), "collab", set())),
         }
 
     def of(self, game_id: str) -> list[str]:

@@ -121,7 +121,7 @@ def bench_one(db: Path) -> dict:
     conn.row_factory = sqlite3.Row
     game_id = sorted(r[0] for r in conn.execute("SELECT id FROM games WHERE review_status = 'ok'"))[0]
     endpoints = {
-        "홈 맞춤 추천": ("/api/feed", {"section": "match", "limit": 9, "min_match": 60}),
+        "홈 맞춤 추천": ("/api/feed", {"section": "home"}),
         "이달의 게임": ("/api/monthly", {}),
         "인기 랭킹": ("/api/popular", {"tab": "all"}),
         "추천 순위": ("/api/ranking", {}),

@@ -13,6 +13,7 @@
 """
 import json
 import sqlite3
+import threading
 
 from app import config
 
@@ -140,8 +141,43 @@ def resolve(conn: sqlite3.Connection, question: dict) -> dict:
 
 
 def resolved_questions(conn: sqlite3.Connection) -> list[dict] | None:
+    """화면·응답 검사용 문항 (보기마다 따봉 수 등 지금 값). 요청마다 새로"""
     questions = load_questions()
     return None if questions is None else [resolve(conn, q) for q in questions]
+
+
+# C19-a: 저장된 응답 → 엔진 형식 변환(load_survey)용 문항 캐시. 요청마다 문항 보기 전체(게임마다 한 줄 + 세부 장르→장르 계산)를
+# 여러 번 다시 만들던 것이 게임이 늘수록 가장 큰 비용이었음. 보기·엔진 값은 게임·태그(catalog 버전)와 설문 파일에만 달림
+ENGINE_CACHE_SIZE = 4
+_engine_cache: dict[tuple, list[dict] | None] = {}
+_engine_lock = threading.Lock()
+
+
+def engine_questions(conn: sqlite3.Connection) -> list[dict] | None:
+    """resolved_questions와 같지만 캐시 (엔진 값만 쓰는 곳 전용 — 보기의 따봉 수 같은 화면용 값은 예전 것일 수 있음)"""
+    from app.db import catalog_key
+    key = catalog_key(conn)
+    if key is None:
+        return resolved_questions(conn)
+    try:
+        mtime = config.SURVEY_PATH.stat().st_mtime_ns
+    except OSError:
+        mtime = None
+    key = (*key, str(config.SURVEY_PATH), mtime)
+    with _engine_lock:
+        if key in _engine_cache:
+            return _engine_cache[key]
+    value = resolved_questions(conn)
+    with _engine_lock:
+        while len(_engine_cache) >= ENGINE_CACHE_SIZE:
+            del _engine_cache[next(iter(_engine_cache))]
+        _engine_cache[key] = value
+    return value
+
+
+def clear_engine_cache() -> None:
+    with _engine_lock:
+        _engine_cache.clear()
 
 
 def public(question: dict) -> dict:

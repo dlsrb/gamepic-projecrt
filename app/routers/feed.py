@@ -42,8 +42,10 @@ def feed(section: Literal["match", "home", "new", "popular"] = "match",
     """
     catalog = Catalog(conn)
     if section == "home":
-        games, count, threshold = home_match(conn, user, catalog, min(limit, reco_config.HOME_MATCH_LIMIT))
-        discover = discover_feed(conn, user, catalog, reco_config.DISCOVER_LIMIT, skip={g["id"] for g in games})
+        profile = profile_for(conn, user, catalog)   # 두 칸이 같은 프로필 (C19-a: 한 번만 계산)
+        games, count, threshold = home_match(conn, user, catalog, min(limit, reco_config.HOME_MATCH_LIMIT), profile)
+        discover = discover_feed(conn, user, catalog, reco_config.DISCOVER_LIMIT, skip={g["id"] for g in games},
+                                 profile=profile)
         return {"section": section, "games": games, "count": count, "min_match": threshold,
                 "high_match": reco_config.HOME_MIN_MATCH,
                 "discover": discover}

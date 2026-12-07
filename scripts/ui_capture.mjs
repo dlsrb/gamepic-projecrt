@@ -31,7 +31,9 @@ const PAGES = [
 const SURVEY = { q1: ["ios"], q2: ["any"], q3: ["genre:RPG", "mood:판타지"], q4: ["genre:캐주얼"], q5: ["dq8"] };
 const MODES = [["m-light", 375, 812, true, "light"], ["m-dark", 375, 812, true, "dark"], ["pc-light", 1280, 900, false, "light"]];
 if (process.env.CAPTURE_PC_DARK) MODES.push(["pc-dark", 1280, 900, false, "dark"]);
+// CAPTURE_PAGES: 화면 이름(home 등) 또는 "이름=/경로" (C19: 검색어·랭킹 탭 같은 화면을 따로 찍으려고)
 const ONLY = process.env.CAPTURE_PAGES ? process.env.CAPTURE_PAGES.split(",") : null;
+const CUSTOM = (ONLY || []).filter((x) => x.includes("=")).map((x) => [x.slice(0, x.indexOf("=")), x.slice(x.indexOf("=") + 1)]);
 const UID = process.env.CAPTURE_UID;
 
 const [outDir = "docs/ui_c12", prefix = "capture"] = process.argv.slice(2);
@@ -87,7 +89,7 @@ async function main() {
     for (const [mode, width, height, mobile, scheme] of MODES) {
       await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile });
       await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] });
-      for (const [name, path] of PAGES.filter(([n]) => !ONLY || ONLY.includes(n))) {
+      for (const [name, path] of [...PAGES.filter(([n]) => !ONLY || ONLY.includes(n)), ...CUSTOM]) {
         await go(path);
         const { cssContentSize } = await send("Page.getLayoutMetrics");
         const shot = await send("Page.captureScreenshot", {

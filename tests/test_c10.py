@@ -22,7 +22,17 @@ from app.main import app  # noqa: E402
 from scripts import backup_db, make_seed_db, pack_for_replit  # noqa: E402
 from tests.test_api import ApiTestCase  # noqa: E402
 
-PNG = b"\x89PNG\r\n\x1a\nfake"
+def _real_png() -> bytes:
+    """작은 진짜 PNG (C19-b 아이콘 WebP 변환 테스트용)"""
+    from io import BytesIO
+
+    from PIL import Image
+    out = BytesIO()
+    Image.new("RGBA", (256, 256), (200, 100, 50, 255)).save(out, "PNG")
+    return out.getvalue()
+
+
+PNG = _real_png()
 
 
 class FakeStorage:
@@ -258,7 +268,7 @@ class IconTest(ApiTestCase):
             patch.start()
             self.addCleanup(patch.stop)
         conn = self.db()
-        conn.execute("UPDATE games SET thumbnail_url = '/static/img/games/' || id || '.png', "
+        conn.execute("UPDATE games SET thumbnail_url = '/static/img/games/' || id || '.webp', "
                      "android_id = NULL, ios_id = NULL")
         conn.execute("UPDATE games SET android_id = 'com.a' WHERE id = 'dq8'")
         conn.execute("UPDATE games SET android_id = 'broken', ios_id = '123' WHERE id = 'gris'")   # Play 없음 → iOS
@@ -273,7 +283,8 @@ class IconTest(ApiTestCase):
         with self.assertLogs("uvicorn.error", "WARNING"):
             result = icons.refill(client)
         self.assertEqual((result["missing"], result["saved"], sorted(result["failed"])), (4, 2, ["chrono", "ff6"]))
-        self.assertEqual((self.static / "img/games/gris.png").read_bytes(), PNG)
+        saved = (self.static / "img/games/gris.webp").read_bytes()                  # C19-b: 96px WebP로 바꿔 저장
+        self.assertTrue(saved.startswith(b"RIFF") and saved[8:12] == b"WEBP")
         self.assertEqual(icons.refill(client)["missing"], 2)                       # 받은 것은 다시 안 받음
 
     def test_icons_storage_restore_and_upload(self):

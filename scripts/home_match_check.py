@@ -94,7 +94,8 @@ def genre_check(src: Path) -> list[dict]:
         client.post("/api/users")
         uid = conn.execute("SELECT id FROM users ORDER BY rowid DESC LIMIT 1").fetchone()[0]
         q4 = p["q4"] or ["none"]
-        res = client.post("/api/survey/answers", json={"answers": {**ANSWERS, "q3": p["q3"], "q4": q4}})
+        extra = {"q6": [p["q6"]]} if p.get("q6") else {}   # C19-e: 유형의 과금 선호(광고·가챠 싫어요)도 시뮬처럼
+        res = client.post("/api/survey/answers", json={"answers": {**ANSWERS, "q3": p["q3"], "q4": q4, **extra}})
         assert res.status_code == 200, res.text
         conn.execute("UPDATE users SET exp_group = 'survey' WHERE id = ?", (uid,))
         conn.commit()
@@ -162,6 +163,16 @@ def top_match(catalog, profile) -> list[int]:
     return sorted(values, reverse=True)[:3]
 
 
+def hidden_rate(cards, catalog, persona_key):
+    """sim 유형의 숨은 취향 일치 (1개 기준, 숨은 비선호 없음). 실제 사용자(유형 없음)는 None"""
+    if not persona_key or not cards:
+        return None
+    from app.reco.recommender import game_features
+    p = next(x for x in personas() if x["key"] == persona_key)
+    hits = [hidden(set(game_features(catalog.get(c["id"]))), p) for c in cards]
+    return round(sum(1 for h, b in hits if h and not b) / len(cards), 3)
+
+
 def bucket(n: int) -> str:
     return "0" if n == 0 else "1~2" if n <= 2 else "3~5" if n <= 5 else "6+"
 
@@ -192,9 +203,31 @@ def dist_check(label: str, user_ids: list[tuple[str, str | None]]) -> list[dict]
                      "bucket": bucket(len(new_cards)),
                      "after_cards": len(new_cards), "after_under80": sum(1 for c in new_cards if (c["match"] or 0) < 80),
                      "after_under60": sum(1 for c in new_cards if (c["match"] or 0) < 60),
+                     "after_hidden": hidden_rate(new_cards, catalog, persona),
                      "excluded_80_unchecked_or_few_tags": loose, "eligible_at": eligible_at(conn, user, catalog), "unchecked_over80_examples": unchecked80[:5]})
     conn.close()
     return rows
+
+
+def transplant(sim: Path, target: Path, user_ids: list[str]) -> Path:
+    """sim.db의 사용자(설문·반응·태그 점수)를 target 사본으로 옮김 (C19-d: 확장한 게임 목록에서 같은 사람을 다시 보려고)"""
+    conn = sqlite3.connect(target.resolve().as_uri(), uri=True)   # URI로 열어야 읽기 전용 ATTACH가 됨
+    try:
+        conn.execute("ATTACH DATABASE ? AS s", (f"{sim.resolve().as_uri()}?mode=ro",))
+        marks = ",".join("?" * len(user_ids))
+        for table, key in (("users", "id"), ("survey_answers", "user_id"), ("user_tag_scores", "user_id"),
+                           ("reactions", "user_id")):
+            cols = [r[1] for r in conn.execute(f"PRAGMA main.table_info({table})")
+                    if not (table == "reactions" and r[1] == "id")]
+            src = {r[1] for r in conn.execute(f"PRAGMA s.table_info({table})")}
+            cols = [c for c in cols if c in src]
+            conn.execute(f"INSERT OR IGNORE INTO main.{table} ({','.join(cols)}) "
+                         f"SELECT {','.join(cols)} FROM s.{table} WHERE {key} IN ({marks})", user_ids)
+        conn.commit()
+        conn.execute("DETACH DATABASE s")
+    finally:
+        conn.close()
+    return target
 
 
 def main():
@@ -240,6 +273,11 @@ def main():
                     ids += [[uid, key] for (uid,) in ro.execute(
                         "SELECT user_id FROM sim_users WHERE persona = ? ORDER BY rowid LIMIT 3", (key,))]
                 ro.close()
+                if "--expanded" in sys.argv:   # C19-d: 같은 사용자를 확장한 실제 DB 사본에 옮겨서 (게임 목록만 지금 것)
+                    sim_copy = transplant(sim, copy_db(DATA / "gamepick.db", tmp, "expanded.db"), [i for i, _ in ids])
+                    rows += child("dist-one", sim_copy, json.dumps(ids), "sim 사용자 · 확장 DB")
+                    sim = None
+            if sim is not None and sim.exists():
                 sim_copy = copy_db(sim, tmp, "sim.db")
                 batch = DATA / "tag_review_batch2.csv"
                 if batch.exists():  # C17: 실제 DB에 넣은 AI 초안 2차를 사본에도 (sim.db는 C14 때 태그라서)
@@ -258,7 +296,7 @@ def main():
                 "SELECT DISTINCT user_id FROM survey_answers ORDER BY user_id")]
             ro.close()
             rows += child("dist-one", copy_db(real, tmp, "real.db"), json.dumps(ids), "실제 DB")
-            saved["dist"] = rows
+            saved["dist_expanded" if "--expanded" in sys.argv else "dist"] = rows
     OUT.write_text(json.dumps(saved, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(rows, ensure_ascii=False, indent=1))
 

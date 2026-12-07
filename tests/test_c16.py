@@ -132,7 +132,7 @@ class BigCollectTest(SyncTestCase):
                 sync.big_collect(target, 100, client=GenreStore())
 
     def test_options_must_go_together(self):
-        for argv in (["--db", str(self.big)], ["--target", "100"], ["--genre-charts"],
+        for argv in (["--db", str(self.big)], ["--target", "100"],   # C19-b: --genre-charts 하나만은 실제 DB 장르 수집
                      ["--db", str(self.big), "--target", "100"]):
             with self.assertRaises(SystemExit):
                 sync.main(argv)
@@ -149,9 +149,8 @@ class BigCollectTest(SyncTestCase):
 class StoreSyncDefaultsTest(unittest.TestCase):
     def test_server_calls_run_sync_without_target(self):
         source = (BASE / "app" / "store_sync.py").read_text(encoding="utf-8")
-        self.assertIn("report = run_sync()", source)                     # 서버는 옵션 없이 부름 → 평소 범위
+        self.assertIn('report = run_sync(genre="auto")', source)         # C19-b: 장르별 차트는 주 1회 (자동 판단)
         self.assertNotIn("target", source)
-        self.assertNotIn("genre", source.lower())
 
 
 @unittest.skipUnless(REAL_DB.exists(), "data/gamepick.db가 없어 시뮬 --db 확인을 건너뜀")

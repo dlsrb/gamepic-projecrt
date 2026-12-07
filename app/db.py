@@ -18,6 +18,19 @@ def _connect(path) -> sqlite3.Connection:
     return conn
 
 
+def catalog_key(conn: sqlite3.Connection) -> tuple | None:
+    """게임 목록 캐시 키 (C19-a) = (DB 파일, catalog_meta.token, version). games·game_tags·tags가 바뀌면 트리거가 version을 올림.
+    catalog_meta 표가 없으면(예전 DB를 읽기 전용으로 열었을 때) None → 캐시 안 씀"""
+    try:
+        row = conn.execute("SELECT token, version FROM catalog_meta WHERE id = 1").fetchone()
+    except sqlite3.OperationalError:
+        return None
+    if row is None:
+        return None
+    path = next((r[2] for r in conn.execute("PRAGMA database_list") if r[1] == "main"), "")
+    return path, row[0], row[1]
+
+
 @contextmanager
 def get_connection(path=None):
     """성공하면 commit, 오류면 rollback, 어느 쪽이든 close. path를 주면 다른 DB 파일(테스트용)."""

@@ -22,6 +22,10 @@ RESULT_MAX = 30
 SUGGEST_MAX = 8
 POPULAR_DAYS, POPULAR_MAX = 7, 10
 SYNONYMS_PATH = BASE_DIR / "data" / "search_synonyms.json"
+ALIASES_PATH = BASE_DIR / "data" / "search_aliases.json"   # C19-c: IP·캐릭터·원작 이름 → 게임
+ALIAS_MIN = 2                                               # 별칭 안에 들어 있다고 볼 검색어 최소 글자 수
+# 어떤 길로 찾았나 → 순서 (C19-c): 이름 > 별칭 > 태그(동의어·배지 포함) > 설명·개발사
+VIA_ALIAS, VIA_TAG, VIA_TEXT = 3, 4, 5
 
 
 def _parse_tags(tags: str) -> list[str]:
@@ -38,6 +42,23 @@ def _normalize(text: str) -> str:
 
 def _synonyms() -> dict:
     return json.loads(SYNONYMS_PATH.read_text(encoding="utf-8"))["words"]
+
+
+def _aliases() -> dict[str, list[str]]:
+    """{정규화한 별칭: [게임 id]} (C19-c). 파일이 없으면 빈 사전"""
+    if not ALIASES_PATH.exists():
+        return {}
+    raw = json.loads(ALIASES_PATH.read_text(encoding="utf-8")).get("aliases", {})
+    return {_normalize(k): v for k, v in raw.items() if _normalize(k)}
+
+
+def alias_ids(word: str, aliases: dict[str, list[str]] | None = None) -> set[str]:
+    """검색어가 별칭과 같거나 별칭 안에 들어 있으면(ALIAS_MIN글자 이상) 그 게임들"""
+    needle = _normalize(word)
+    if len(needle) < ALIAS_MIN:
+        return set()
+    aliases = _aliases() if aliases is None else aliases
+    return {gid for alias, ids in aliases.items() if needle == alias or needle in alias for gid in ids}
 
 
 def interpret(words: list[str], all_tags: set[str]) -> list[dict]:
@@ -57,6 +78,11 @@ def interpret(words: list[str], all_tags: set[str]) -> list[dict]:
             entry = synonyms[word]
             terms.append({"word": word, "kind": "badge", "label": entry.get("label", word),
                           "include": [entry["badge"]], "exclude": []})
+        elif word in synonyms and synonyms[word].get("desc"):   # C19-c: 원작 종류 등 → 전체 설명 (include 태그가 있으면 OR)
+            entry = synonyms[word]
+            terms.append({"word": word, "kind": "desc", "label": entry.get("label", word),
+                          "include": entry.get("include", []), "exclude": [], "desc": entry["desc"],
+                          "desc_exclude": entry.get("desc_exclude", [])})
         elif word in synonyms:
             entry = synonyms[word]
             terms.append({"word": word, "kind": "synonym", "label": entry.get("label", word),
@@ -66,22 +92,38 @@ def interpret(words: list[str], all_tags: set[str]) -> list[dict]:
     return terms
 
 
-def _matches(game: dict, terms: list[dict], badges=None) -> bool:
-    """모든 단어를 만족해야 (AND). badges = BadgeBook (자동 배지 단어가 있을 때)"""
-    names = set(tag_names(game))
+def _via(game: dict, term: dict, badges=None, text: str = "", aliases: dict | None = None) -> int | None:
+    """단어 하나가 이 게임에 맞는 길 (C19-c): 이름 0~2 · 별칭 VIA_ALIAS · 태그 VIA_TAG · 설명 VIA_TEXT, 안 맞으면 None.
+    text = 검색용 글(소문자, Catalog.data.text), aliases = {별칭: [id]}"""
+    kind = term["kind"]
+    if kind == "badge":
+        return VIA_TAG if badges and badges.has(game["id"], term["include"][0]) else None
+    if kind == "tag":
+        return VIA_TAG if set(term["include"]) <= set(tag_names(game)) else None
     features = set(game_features(game))
-    for term in terms:
-        if term["kind"] == "badge" and not (badges and badges.has(game["id"], term["include"][0])):
-            return False
-        if term["kind"] == "tag" and not set(term["include"]) <= names:
-            return False
-        if term["kind"] == "synonym" and (not set(term["include"]) <= features or set(term["exclude"]) & features):
-            return False
-        if term["kind"] == "text":
-            needle = _normalize(term["word"])
-            if needle not in _normalize(game["name"]) and not any(needle in _normalize(n) for n in names):
-                return False
-    return True
+    if kind == "synonym":
+        return VIA_TAG if set(term["include"]) <= features and not set(term["exclude"]) & features else None
+    if kind == "desc":
+        if term["include"] and set(term["include"]) <= features:
+            return VIA_TAG
+        for word in term.get("desc_exclude", []):   # C19-e: 소설가 ≠ 소설, 만화풍 ≠ 만화
+            text = text.replace(word.lower(), " ")
+        return VIA_TEXT if any(d.lower() in text for d in term["desc"]) else None
+    needle = _normalize(term["word"])
+    if not needle:
+        return None
+    if needle in _normalize(game["name"]):
+        return NAME_PART
+    if game["id"] in (term.get("alias_ids") if "alias_ids" in term else alias_ids(term["word"], aliases)):
+        return VIA_ALIAS
+    if any(needle in _normalize(n) for n in tag_names(game)):
+        return VIA_TAG
+    return VIA_TEXT if needle in _normalize(text) or term["word"].lower() in text else None
+
+
+def _matches(game: dict, terms: list[dict], badges=None, text: str = "") -> bool:
+    """모든 단어를 만족해야 (AND). badges = BadgeBook (자동 배지 단어가 있을 때), text = 검색용 글 (C19-c)"""
+    return all(_via(game, term, badges, text) is not None for term in terms)
 
 
 NAME_EXACT, NAME_PREFIX, NAME_PART, NAME_NONE = 0, 1, 2, 3
@@ -120,6 +162,11 @@ def search_catalog(catalog: Catalog, profile, words: list[str],
                 t.update(include=["인기"], label="인기 (급상승 대신)")
         info["notice"] = rankings.surge_notice(book, substitute=True)
     exact = _normalize(" ".join(words))
+    aliases = _aliases()
+    for t in terms:
+        if t["kind"] == "text":
+            t["alias_ids"] = alias_ids(t["word"], aliases)
+    texts = catalog.data.text if hasattr(catalog, "data") else {}
     searched = {n for t in terms if t["kind"] == "tag" for n in t["include"]}
     searched |= {label_of(f) for t in terms if t["kind"] == "synonym" for f in t["include"]}
     excluded = {f for f in profile.excluded if label_of(f) not in searched}
@@ -128,15 +175,20 @@ def search_catalog(catalog: Catalog, profile, words: list[str],
     def collect(require_all: bool) -> list[dict]:
         hits = []
         for game in catalog.games:
-            matched = [t for t in terms if _matches(game, [t], book)]
+            text = texts.get(game["id"], "")
+            vias = {id(t): _via(game, t, book, text) for t in terms}
+            matched = [t for t in terms if vias[id(t)] is not None]
             if not matched or (require_all and len(matched) < len(terms)):
                 continue
             name_rank = _name_rank(_normalize(game["name"]), exact, needles)
+            by_alias = any(vias[id(t)] == VIA_ALIAS for t in matched)
             disliked = bool(set(game_features(game)) & profile.excluded)
-            if name_rank is None and set(game_features(game)) & excluded:
-                continue  # 태그·동의어·배지로만 찾은 비선호 게임은 뺌
-            hits.append({"game": game, "rank": name_rank if name_rank is not None else NAME_NONE,
-                         "exact": name_rank == NAME_EXACT, "disliked": disliked and name_rank is not None,
+            if name_rank is None and not by_alias and set(game_features(game)) & excluded:
+                continue  # 태그·동의어·배지·설명으로만 찾은 비선호 게임은 뺌 (이름·별칭으로 찾은 건 남김, C12-k·C19-c)
+            worst = max(vias[id(t)] for t in matched)    # 가장 약하게 맞은 단어 기준 (설명만 맞은 게임은 뒤로)
+            hits.append({"game": game, "rank": name_rank if name_rank is not None else max(worst, VIA_ALIAS),
+                         "exact": name_rank == NAME_EXACT,
+                         "disliked": disliked and (name_rank is not None or by_alias),
                          "match": match_percent(game, profile),
                          "matched": [t["word"] for t in matched],
                          "missed": [t["word"] for t in terms if t not in matched]})
@@ -178,12 +230,13 @@ def search(q: str = Query("", max_length=QUERY_MAX), tags: str = Query("", max_l
     profile = profile_for(conn, user, catalog)
     terms, hits, info = search_catalog(catalog, profile, words, selected)
     found = [card(catalog, h["game"], profile, exact=h["exact"], **({"disliked": True} if h["disliked"] else {}),
+                  **({"by_description": True} if h["rank"] == VIA_TEXT else {}),
                   **({"matched_words": h["matched"]} if info["partial"] else {}))
              for h in hits]
 
     if q:
         conn.execute("INSERT INTO search_logs (keyword) VALUES (?)", (q,))
-    keywords = [{k: t[k] for k in ("word", "kind", "label")} for t in terms]
+    keywords = [{k: t[k] for k in ("word", "kind", "label")} for t in terms]   # kind: tag|synonym|badge|desc|text
     # partial = 모두 맞는 게임이 없어 일부만 맞는 게임 (C15-b), notice = 급상승 기록 부족 안내 등 (C15-a)
     return {"q": q, "tags": selected, "keywords": keywords, "games": found[:RESULT_MAX],
             "partial": info["partial"], "notice": info["notice"]}
@@ -203,6 +256,15 @@ def suggest(q: str = Query(..., min_length=1, max_length=QUERY_MAX), conn: sqlit
              conn.execute("SELECT id, name FROM games WHERE review_status = 'ok' ORDER BY rowid")]
     items = [{"type": "game", "text": row["name"], "id": row["id"]}
              for name, row in sorted(((n, r) for n, r in games if needle in n), key=lambda x: not x[0].startswith(needle))]
+    # C19-c: 별칭 앞부분이 맞으면 그 게임 ("치이" → 먼작귀 포켓), 이름으로 이미 나온 게임은 빼고
+    names = {row["id"]: row["name"] for _, row in games}
+    shown = {i["id"] for i in items}
+    for alias, ids in _aliases().items():
+        if alias.startswith(needle):
+            for gid in ids:
+                if gid in names and gid not in shown:
+                    items.append({"type": "game", "text": names[gid], "id": gid, "alias": alias})
+                    shown.add(gid)
     items += [{"type": "tag", "text": row["name"], "category": row["category"]}
               for row in conn.execute("SELECT DISTINCT name, category FROM tags ORDER BY id")
               if row["name"].lower().startswith(prefix)]

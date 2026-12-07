@@ -68,6 +68,21 @@ ICON_DIR = STATIC_DIR / "img" / "games"
 REQUEST_GAP_SECONDS = 1.0
 TIMEOUT_SECONDS = 20
 CHART_SIZE = 100
+# C19-b: 넣는 조건·주기 (실제 서비스 확장)
+NEW_MIN_RATING = 3.5          # 차트 밖(신작 경로) 게임: 별점 이 이상
+NEW_MIN_RATING_COUNT = 20     #   + 별점 수 이 이상, 또는
+NEW_MIN_INSTALLS = 10_000     #   + 설치 수 이 이상
+REFRESH_PER_RUN = 300         # 이미 있는 게임 숫자 갱신: 한 번에 이 개수까지, 오래 갱신 안 한 것부터 (None = 전부)
+GENRE_EVERY_DAYS = 7          # 장르별 차트는 주 1회 (서버의 매일 수집이 날짜를 보고 정함)
+GENRE_RUN_CANDIDATE_LIMIT = 3000   # 장르별 차트 한 번에 살펴볼 새 후보 수 상한 (요청 수 보호, 처음 확장은 --genre-limit 0)
+HANGUL = re.compile(r"[\uac00-\ud7a3]")
+KOREAN_TEXT_MIN = 0.01        # C19-e: App Store가 KO라고 해도 한국 스토어 글의 한글 비율이 이보다 낮으면 한국어 지원 아님
+
+
+def hangul_ratio(text: str | None) -> float:
+    """글(띄어쓰기 뺀 글자) 중 한글 비율 (C19-e)"""
+    chars = re.sub(r"\s", "", text or "")
+    return len(HANGUL.findall(chars)) / len(chars) if chars else 0.0
 NEW_GAME_LIMIT = 50          # 한 번에 새로 추가하는 게임 수 상한
 CANDIDATE_LIMIT = 150        # 한 번에 살펴보는 새 게임 후보 수 상한 (요청 수 제한)
 NAME_MATCH = 0.6             # 같은 게임으로 볼 이름 유사도 (이전 Gemini 규칙)
@@ -241,6 +256,8 @@ def from_play(package: str, info: dict) -> dict:
         "text": " ".join(str(info.get(k) or "") for k in ("title", "summary", "description")),
         "is_game": str(info.get("genreId") or "").startswith("GAME"),
         "store_chips": play_chips(info),
+        # C19-b 한국어 지원: Play는 지원 언어 정보가 없어서 한국 스토어(kr·ko)에서 받은 제목·설명에 한글이 있는지로 근사
+        "korean": bool(HANGUL.search(" ".join(str(info.get(k) or "") for k in ("title", "summary", "description")))),
     }
 
 
@@ -272,6 +289,9 @@ def from_ios(info: dict) -> dict:
         "is_game": info.get("primaryGenreId") == IOS_GAME_GENRE
         or str(IOS_GAME_GENRE) in [str(g) for g in info.get("genreIds", [])],
         "store_chips": [],  # App Store는 태그 칩이 없음 (장르 목록뿐)
+        # C19-b: App Store 지원 언어에 KO + C19-e: 한국 스토어 이름·설명의 한글 비율 KOREAN_TEXT_MIN 이상
+        "korean": "KO" in (info.get("languageCodesISO2A") or [])
+        and hangul_ratio(f"{info.get('trackName') or ''} {info.get('description') or ''}") >= KOREAN_TEXT_MIN,
     }
 
 
@@ -283,7 +303,8 @@ def combine(play: dict, ios: dict) -> dict:
                   icon_url=play["icon_url"] or ios["icon_url"],
                   release_date=min(d for d in (play["release_date"], ios["release_date"], "9999-12-31") if d),
                   store_genres={**play["store_genres"], **ios["store_genres"]},
-                  paid=play["paid"] or ios["paid"], text=f"{play['text']} {ios['text']}")
+                  paid=play["paid"] or ios["paid"], text=f"{play['text']} {ios['text']}",
+                  korean=ios["korean"])   # C19-b: 한국어 지원은 App Store 값(정확)을 씀, Play는 근사라서
     if merged["release_date"] == "9999-12-31":
         merged["release_date"] = None
     return merged
@@ -373,9 +394,11 @@ def is_prerelease(app: dict, today: date) -> bool:
 
 class Sync:
     def __init__(self, conn, client, limit: int, today: date, new_limit: int = NEW_RELEASE_MAX_PER_RUN,
-                 save_icons: bool = True):
+                 save_icons: bool = True, refresh_limit: int | None = REFRESH_PER_RUN, genre: bool = False,
+                 genre_limit: int | None = GENRE_RUN_CANDIDATE_LIMIT):
         self.conn, self.client, self.limit, self.today = conn, client, limit, today
         self.new_limit = new_limit
+        self.refresh_limit, self.genre, self.genre_limit = refresh_limit, genre, genre_limit
         self.save_icons = save_icons  # C16 실험은 아이콘을 안 받음
         self.since = (today - timedelta(days=NEW_RELEASE_DAYS)).isoformat()
         self.genre_map = load_json("store_genre_map.json")
@@ -386,7 +409,10 @@ class Sync:
                        # 최근 출시작 (C7-f)
                        "new_added": 0, "new_pending": 0, "new_ios_only": 0, "new_android_only": 0, "new_both": 0,
                        "new_prerelease": 0, "new_too_old": 0, "new_not_game": 0, "new_capped": 0,
-                       "new_from_ios_feed": 0, "new_from_play_search": 0, "existing_prerelease": []}
+                       "new_from_ios_feed": 0, "new_from_play_search": 0, "existing_prerelease": [],
+                       # C19-b: 넣는 조건으로 빠진 수, 장르별 차트
+                       "no_korean": 0, "low_quality": 0, "genre_charts": False, "genre_candidates": 0,
+                       "genre_added": 0, "genre_pending": 0, "refreshed": 0}
         self.ios_ranks: dict[str, int] = {}       # 무료 차트 순위
         self.android_ranks: dict[str, int] = {}
         self.charts_ok = {"ios": False, "android": False}
@@ -449,12 +475,11 @@ class Sync:
         if not url or not self.save_icons:
             return None
         try:
-            content = self.client.image(url)
-            if not content.startswith((b"\x89PNG", b"\xff\xd8\xff", b"RIFF")):
-                raise ValueError("이미지가 아닌 응답")
+            from app.icons import ICON_EXT, icon_url_for, to_webp
+            content = to_webp(self.client.image(url))   # C19-b: 96px WebP
             ICON_DIR.mkdir(parents=True, exist_ok=True)
-            (ICON_DIR / f"{game_id}.png").write_bytes(content)
-            return f"/static/img/games/{game_id}.png"
+            (ICON_DIR / f"{game_id}{ICON_EXT}").write_bytes(content)
+            return icon_url_for(game_id)
         except Exception as error:  # noqa: BLE001 - 아이콘이 없어도 게임은 추가 (화면은 대체 표시)
             self.note(f"{game_id} 아이콘 실패: {error}")
             return None
@@ -486,18 +511,31 @@ class Sync:
             UPDATE games SET installs = ?, store_rating = ?, store_rating_count = ?, tier = ?,
                    release_date = COALESCE(release_date, ?), developer = COALESCE(developer, ?),
                    android_id = COALESCE(android_id, ?), android_url = COALESCE(android_url, ?),
-                   ios_id = COALESCE(ios_id, ?), ios_url = COALESCE(ios_url, ?), updated_at = ?
+                   ios_id = COALESCE(ios_id, ?), ios_url = COALESCE(ios_url, ?), updated_at = ?,
+                   search_text = COALESCE(?, search_text)
             WHERE id = ?
             """,
             (installs, app["rating"] or row["store_rating"], rating_count or row["store_rating_count"], tier,
              app["release_date"], app["developer"],
              app.get("android_id"), PLAY_URL.format(app["android_id"]) if app.get("android_id") else None,
              app.get("ios_id"), APPSTORE_URL.format(app["ios_id"]) if app.get("ios_id") else None,
-             self.now(), row["id"]))
+             self.now(), (app.get("text") or "").strip() or None, row["id"]))
         self.report["updated"] += 1
 
     def refresh_existing(self, ios_info: dict[str, dict]):
-        for row in self.conn.execute("SELECT * FROM games WHERE review_status = 'ok'").fetchall():
+        """이미 있는 게임 숫자(+검색용 설명) 갱신. C19-b: refresh_limit개까지, 오래 갱신 안 한 것부터"""
+        rows = self.conn.execute("SELECT * FROM games WHERE review_status = 'ok' "
+                                 "AND (android_id IS NOT NULL OR ios_id IS NOT NULL) "   # 스토어 ID가 없으면 갱신 못 함
+                                 "ORDER BY COALESCE(updated_at, '') ASC, rowid").fetchall()
+        if self.refresh_limit is not None:
+            rows = rows[:self.refresh_limit]
+        missing = [r["ios_id"] for r in rows if r["ios_id"] and not r["android_id"] and r["ios_id"] not in ios_info]
+        if missing:
+            try:
+                ios_info = {**ios_info, **self.client.ios_lookup(missing)}
+            except Exception as error:  # noqa: BLE001
+                self.note(f"App Store 조회 실패 (갱신): {error}")
+        for row in rows:
             try:
                 if row["android_id"]:
                     info = self.client.play_details(row["android_id"])
@@ -509,6 +547,7 @@ class Sync:
                 else:
                     continue
                 self.conn.commit()
+                self.report["refreshed"] += 1
             except Exception as error:  # noqa: BLE001 - 게임 하나 실패해도 계속
                 self.conn.rollback()
                 self.report["failed"] += 1
@@ -571,6 +610,7 @@ class Sync:
              app["release_date"], app["rating"], app["rating_count"], app["installs"],
              self.android_ranks.get(app.get("android_id")), self.ios_ranks.get(app.get("ios_id")),
              feed, status, self.now()))
+        self.conn.execute("UPDATE games SET search_text = ? WHERE id = ?", ((app.get("text") or "").strip() or None, game_id))
         self.add_tag(game_id, f"genre:{genre}")
         for feature in keyword_tags(app["text"], self.keywords) + bm_tags(app):
             self.add_tag(game_id, feature)
@@ -605,6 +645,19 @@ class Sync:
             return "too_old"
         return None
 
+    def admit(self, app: dict, feed: str) -> str | None:
+        """새 게임을 넣지 않을 이유 (C19-b): 'no_korean' | 'low_quality' | None
+        - 한국어 지원: App Store는 지원 언어에 KO, Play만 있으면 한국 스토어 제목·설명에 한글 (근사)
+        - 품질: 차트 게임은 그대로, 차트 밖(신작 경로)은 별점 NEW_MIN_RATING 이상 + (별점 수 NEW_MIN_RATING_COUNT 이상
+          또는 설치 NEW_MIN_INSTALLS 이상)"""
+        if not app.get("korean"):
+            return "no_korean"
+        if feed == "new":
+            enough = (app.get("rating_count") or 0) >= NEW_MIN_RATING_COUNT or (app.get("installs") or 0) >= NEW_MIN_INSTALLS
+            if (app.get("rating") or 0) < NEW_MIN_RATING or not enough:
+                return "low_quality"
+        return None
+
     def handle_candidate(self, store: str, store_id: str, ios_info: dict, android_chart: set[str],
                          feed: str = "chart") -> str:
         """새 게임 후보 하나 처리. 결과: 'added' | 'pending' | 'updated' | 'skipped' | 'not_game' | 'prerelease' | 'too_old'"""
@@ -630,6 +683,11 @@ class Sync:
             if row["review_status"] == "ok":
                 self.update_numbers(row, app)
             return "updated"
+        if reason := self.admit(app, feed):   # C19-b: 새로 넣는 게임만 (이미 있는 게임은 그대로)
+            self.report[reason] += 1
+            log.info("넣지 않음 (%s): %s %s", {"no_korean": "한국어 지원 없음", "low_quality": "품질 기준 미달"}[reason],
+                     store_id, app["name"])
+            return reason
         if how == "ambiguous":
             game_id = self.insert_game(app, "pending", feed=feed,
                                        similar_to=f"{row['id']} {row['name']} ({row['developer']})")
@@ -818,6 +876,55 @@ class Sync:
                                   end_visible=self.visible_count(), minutes=round((time.monotonic() - started) / 60, 1))
         return self.report
 
+    def genre_due(self) -> bool:
+        """장르별 차트를 돌 때가 됐나 (C19-b): 마지막으로 돈 수집(성공)이 GENRE_EVERY_DAYS일 전이거나 없음"""
+        row = self.conn.execute("SELECT MAX(started_at) FROM sync_runs WHERE status = 'ok' AND genre_charts = 1").fetchone()
+        if not row or not row[0]:
+            return True
+        last = datetime.strptime(row[0], "%Y-%m-%d %H:%M:%S").date()
+        return (self.today - last).days >= GENRE_EVERY_DAYS
+
+    def add_genre_chart_games(self, android_best: dict[str, int]):
+        """장르별 인기 차트(두 스토어, 무료·매출·유료)에서 DB에 없는 게임을 장르를 돌아가며 (C19-b, 실제 DB).
+        넣는 조건·같은 게임 판정·검수 대기는 평소와 같음. 상한 genre_limit (None = 차트가 주는 데까지)"""
+        queues = self.genre_queues()
+        known = self.known_ids()
+        order, seen = [], set()
+        for row in zip_longest(*queues.values()):
+            for item in row:
+                if item and item[1] not in seen and item[1] not in known:
+                    seen.add(item[1])
+                    order.append(item)
+        if self.genre_limit is not None:
+            order = order[:self.genre_limit]
+        self.report["genre_candidates"] = len(order)
+        ios_ids = [i for s, i in order if s == "ios"]
+        try:
+            ios_info = self.client.ios_lookup(ios_ids) if ios_ids else {}
+        except Exception as error:  # noqa: BLE001
+            self.note(f"App Store 장르 차트 조회 실패: {error}")
+            ios_info = {}
+        android_all = {i for q in queues.values() for s, i in q if s == "android"} | set(android_best)
+        started = time.monotonic()
+        for n, (store, store_id) in enumerate(order, 1):
+            if store_id in self.known_ids():
+                continue
+            try:
+                result = self.handle_candidate(store, store_id, ios_info, android_all)
+                self.conn.commit()
+            except Exception as error:  # noqa: BLE001 - 게임 하나 실패해도 계속
+                self.conn.rollback()
+                self.report["failed"] += 1
+                self.note(f"장르 차트 게임 실패 {store} {store_id}: {error}")
+                continue
+            if result in ("added", "pending"):
+                self.report[f"genre_{result}"] += 1
+            if n % 100 == 0:
+                log.info("장르 차트 %d / %d 살펴봄 (추가 %d, 검수 대기 %d, 한국어 없음 %d, %.0f분)", n, len(order),
+                         self.report["genre_added"], self.report["genre_pending"], self.report["no_korean"],
+                         (time.monotonic() - started) / 60)
+        self.report["genre_charts"] = True
+
     def run(self):
         ios_best, android_best = self.fetch_charts()
         ios_ids = sorted(set(ios_best) | {r["ios_id"] for r in self.games() if r["ios_id"]})
@@ -829,6 +936,8 @@ class Sync:
         self.refresh_existing(ios_info)
         self.add_new_games(ios_best, android_best, ios_info)
         self.add_new_releases()
+        if self.genre is True or (self.genre == "auto" and self.genre_due()):   # C19-b: 장르별 차트는 주 1회
+            self.add_genre_chart_games(android_best)
         self.save_chart_ranks()
         self.report_existing_prerelease()
         return self.report
@@ -850,9 +959,12 @@ def last_success(conn) -> datetime | None:
 
 
 def run_sync(db_path=None, client=None, limit: int = NEW_GAME_LIMIT, today: date | None = None,
-             new_limit: int = NEW_RELEASE_MAX_PER_RUN, target: int | None = None) -> dict:
+             new_limit: int = NEW_RELEASE_MAX_PER_RUN, target: int | None = None, genre=False,
+             refresh_limit: int | None = REFRESH_PER_RUN, genre_limit: int | None = GENRE_RUN_CANDIDATE_LIMIT) -> dict:
     """수집 1번. 다른 수집이 돌고 있으면 건너뜀. 결과 요약을 돌려준다.
-    target을 주면 규모 확장 실험(C16): 장르별 차트로 그 개수까지, 아이콘 안 받음 — main()이 실험 DB일 때만 넘김"""
+    target을 주면 규모 확장 실험(C16): 장르별 차트로 그 개수까지, 아이콘 안 받음 — main()이 실험 DB일 때만 넘김
+    genre (C19-b): False = 인기 차트·신작만 / True = 장르별 차트도 지금 / "auto" = 마지막 장르 수집이 7일 지났으면
+    (서버의 매일 수집 app/store_sync.py가 "auto"로 부름)"""
     today = today or date.today()
     handler = setup_log(today, "sync_big" if target else "sync")
     try:
@@ -869,7 +981,8 @@ def run_sync(db_path=None, client=None, limit: int = NEW_GAME_LIMIT, today: date
         report, status = {}, "failed"
         try:
             with get_connection(db_path) as conn:
-                sync = Sync(conn, client or StoreClient(), limit, today, new_limit, save_icons=target is None)
+                sync = Sync(conn, client or StoreClient(), limit, today, new_limit, save_icons=target is None,
+                            refresh_limit=refresh_limit, genre=genre, genre_limit=genre_limit)
                 report = sync.big_run(target) if target else sync.run()
                 report["snapshot"] = save_daily_snapshot(conn, today)  # 인기 급상승용 하루 기록 (C12-e)
                 conn.commit()
@@ -880,10 +993,11 @@ def run_sync(db_path=None, client=None, limit: int = NEW_GAME_LIMIT, today: date
             with get_connection(db_path) as conn:
                 conn.execute(
                     "UPDATE sync_runs SET finished_at = ?, status = ?, added = ?, updated = ?, pending = ?, failed = ?, "
-                    "note = ? WHERE id = ?",
+                    "note = ?, genre_charts = ? WHERE id = ?",
                     (datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"), status,
                      get("added", 0) + get("new_added", 0), get("updated", 0), get("pending", 0) + get("new_pending", 0),
-                     get("failed", 0), "\n".join(get("notes", []))[:4000] or None, run_id))
+                     get("failed", 0), "\n".join(get("notes", []))[:4000] or None, int(bool(get("genre_charts"))),
+                     run_id))
             log.info("수집 끝 (%s): 차트 추가 %s, 갱신 %s, 검수 대기 %s, 실패 %s, 장르 제외 %s", status,
                      get("added", 0), get("updated", 0), get("pending", 0), get("failed", 0), get("skipped", 0))
             log.info("신작: 추가 %s (iOS만 %s / Android만 %s / 두 스토어 %s), 검수 대기 %s, 출시 예정 제외 %s, "
@@ -891,6 +1005,9 @@ def run_sync(db_path=None, client=None, limit: int = NEW_GAME_LIMIT, today: date
                      get("new_added", 0), get("new_ios_only", 0), get("new_android_only", 0), get("new_both", 0),
                      get("new_pending", 0), get("new_prerelease", 0), get("new_too_old", 0), get("new_not_game", 0),
                      get("new_capped", 0), get("new_from_ios_feed", 0), get("new_from_play_search", 0))
+            log.info("C19 조건: 한국어 지원 없음 %s, 품질 미달 %s · 장르별 차트 %s (후보 %s, 추가 %s, 검수 대기 %s) · 갱신 %s",
+                     get("no_korean", 0), get("low_quality", 0), "돌림" if get("genre_charts") else "안 돌림",
+                     get("genre_candidates", 0), get("genre_added", 0), get("genre_pending", 0), get("refreshed", 0))
     finally:
         log.removeHandler(handler)
         handler.close()
@@ -933,6 +1050,77 @@ def recheck_pending(conn, dry_run: bool = False) -> list[dict]:
         result.append({"id": game["id"], "name": game["name"], "developer": game["developer"], "status": status,
                        "similar": similar})
     return result
+
+
+NEAR_SAME_NAME = 0.9   # C19-e: 개발사가 다른데 이름이 이 이상 비슷하면 "거의 같은 이름" (보류로 남김)
+
+
+def name_key(name: str) -> str:
+    """비교용 이름: 소문자, 띄어쓰기·기호 없앰 ("쿠키런: 킹덤" → "쿠키런킹덤")"""
+    return re.sub(r"[\W_]+", "", (name or "").lower())
+
+
+def series_core(name: str) -> str:
+    """시리즈 비교용 핵심 이름 (C19-e): 괄호 안·부제(: - – 뒤)·숫자·로마 숫자·기호를 뺀 것. 예: 용사 키우기 2: 귀환 → 용사키우기"""
+    text = re.sub(r"[(\[（【「『].*?[)\]）】」』]", " ", name or "")
+    text = re.split(r"\s*[:：\-–—|]\s*", text)[0]
+    text = re.sub(r"\b(?:[ivx]+|\d+)\b|\d+", " ", text.lower())
+    return name_key(text)
+
+
+def near_same_name(a: str, b: str) -> bool:
+    """이름이 거의 같음 (C19-e): 괄호 안·밖을 따로도 비교 (name_variants)해서 기호 뺀 이름이 NEAR_SAME_NAME 이상"""
+    return max((similarity(name_key(x), name_key(y)) for x in name_variants(a) for y in name_variants(b)),
+               default=0.0) >= NEAR_SAME_NAME
+
+
+def rejudge_pending(conn, dry_run: bool = False) -> list[dict]:
+    """
+    검수 대기 다시 판정 (C19-e, 본인 규칙): 이름이 비슷한 다른 게임(제외된 것 빼고)과 비교해서
+      - 개발사가 다르고 이름이 거의 같음(이름 그대로 같거나 NEAR_SAME_NAME 이상) → 보류 (다른 회사의 같은 게임·짝퉁일 수 있음)
+      - 개발사가 같고 이름도 그대로 같음 → 보류 (같은 게임의 다른 스토어일 수 있음, 규칙에 없어 안전하게)
+      - 개발사가 같고 숫자·부제·괄호만 다름 → 시리즈 = 다른 게임으로 승인
+      - 그 밖(개발사가 다르고 조금만 비슷함 등) → 승인
+    [{id, name, developer, status: ok|pending, reason, similar}]
+    """
+    others = conn.execute("SELECT id, name, developer FROM games WHERE review_status != 'rejected'").fetchall()
+    result = []
+    for game in conn.execute("SELECT id, name, developer FROM games WHERE review_status = 'pending' ORDER BY rowid").fetchall():
+        similar = [r for r in others if r["id"] != game["id"] and name_similarity(r["name"], game["name"]) >= NAME_MATCH]
+        key = name_key(game["name"])
+        reason, status = "비슷한 게임 없음", "ok"
+        diff_near = [r for r in similar if not same_developer(r["developer"], game["developer"])
+                     and near_same_name(r["name"], game["name"])]
+        same_dev = [r for r in similar if same_developer(r["developer"], game["developer"])]
+        if diff_near:
+            reason, status = "다른 개발사·거의 같은 이름", "pending"
+        elif any(name_key(r["name"]) == key for r in same_dev):
+            reason, status = "같은 개발사·같은 이름 (같은 게임일 수 있음)", "pending"
+        elif any(series_core(r["name"]) == series_core(game["name"]) for r in same_dev):
+            reason = "같은 개발사 시리즈 (숫자·부제·괄호만 다름)"
+        elif same_dev:
+            reason = "같은 개발사 다른 게임"
+        elif similar:
+            reason = "비슷하지만 다른 게임"
+        if status == "ok" and not dry_run:
+            conn.execute("UPDATE games SET review_status = 'ok' WHERE id = ?", (game["id"],))
+        result.append({"id": game["id"], "name": game["name"], "developer": game["developer"], "status": status,
+                       "reason": reason, "similar": [f"{r['name']} ({r['developer']})" for r in similar[:3]]})
+    return result
+
+
+def prune_non_korean(conn, dry_run: bool = False) -> list[dict]:
+    """C19-e: 이미 들어온 App Store 게임 중 한국 스토어 글(search_text)의 한글 비율이 KOREAN_TEXT_MIN 미만이면 제외(rejected —
+    지우지 않고 숨김, 다음 수집 때 다시 안 들어옴). 직접 넣은 게임·태그를 사람·AI가 검수한 게임은 건드리지 않음"""
+    rows = conn.execute("SELECT id, name, developer, search_text, android_id FROM games WHERE review_status != 'rejected' "
+                        "AND source = 'auto' AND ios_id IS NOT NULL AND tag_source NOT IN ('human', 'ai') "
+                        "AND search_text IS NOT NULL").fetchall()
+    hit = [{"id": r["id"], "name": r["name"], "developer": r["developer"], "android": bool(r["android_id"]),
+            "ratio": round(hangul_ratio(r["search_text"]), 4)}
+           for r in rows if hangul_ratio(r["search_text"]) < KOREAN_TEXT_MIN]
+    if not dry_run:
+        conn.executemany("UPDATE games SET review_status = 'rejected' WHERE id = ?", [(h["id"],) for h in hit])
+    return hit
 
 
 def set_review(ids: list[str], status: str):
@@ -984,18 +1172,46 @@ def main(argv=None):
     parser.add_argument("--min-ratings", type=int)
     parser.add_argument("--recheck-pending", action="store_true",
                         help="검수 대기를 다시 판정 (DB 게임과 이름이 안 비슷하면 화면에 보이게)")
-    parser.add_argument("--dry-run", action="store_true", help="--prune-new·--recheck-pending: 보여 주기만 하고 안 바꿈")
+    parser.add_argument("--prune-non-korean", action="store_true",
+                        help="C19-e: App Store 게임 중 한국 스토어 글의 한글 비율 1% 미만을 제외 (숨김, 지우지 않음)")
+    parser.add_argument("--rejudge-pending", action="store_true",
+                        help="C19-e: 검수 대기 재판정 (같은 개발사 시리즈는 승인, 다른 개발사·거의 같은 이름만 보류)")
+    parser.add_argument("--dry-run", action="store_true",
+                        help="--prune-new·--recheck-pending·--rejudge-pending: 보여 주기만 하고 안 바꿈")
     # 규모 확장 실험 (C16): 기본은 모두 꺼짐 — 실제 서버의 매일 수집(app/store_sync.py)은 이 옵션을 안 씀
     parser.add_argument("--db", type=Path, help="실험 DB (없으면 data/gamepick.db를 읽기 전용으로 복사해 만듦)")
     parser.add_argument("--target", type=int, help="--db: 화면에 보이는 게임이 이 개수가 되도록 (예: 1500)")
-    parser.add_argument("--genre-charts", action="store_true", help="--db·--target: 장르별 인기 차트로 모음")
+    parser.add_argument("--genre-charts", action="store_true",
+                        help="장르별 인기 차트까지 지금 돌림 (C19-b, 실제 DB. 서버는 주 1회 자동). --db·--target과 함께면 C16 실험")
+    parser.add_argument("--genre-limit", type=int, default=GENRE_RUN_CANDIDATE_LIMIT,
+                        help="장르별 차트 새 후보 상한 (0 = 차트가 주는 데까지)")
+    parser.add_argument("--refresh-all", action="store_true",
+                        help="이미 있는 게임을 상한 없이 모두 갱신 (검색용 설명 처음 채우기, C19-c)")
     args = parser.parse_args(argv)
-    if args.db or args.target or args.genre_charts:
+    if args.db or args.target:
         if not (args.db and args.target and args.genre_charts):
             sys.exit("규모 실험은 --db, --target, --genre-charts를 함께 줘야 합니다 (실험 DB 전용)")
         return big_collect(args.db, args.target)
     if not DB_PATH.exists():
         sys.exit("DB가 없습니다. 먼저 python scripts/init_db.py 를 실행하세요.")
+    if args.prune_non_korean:
+        with get_connection() as conn:
+            hits = prune_non_korean(conn, args.dry_run)
+        print(f"{'제외할' if args.dry_run else '제외함'} {len(hits)}개 (두 스토어 {sum(h['android'] for h in hits)}개)")
+        for h in hits[:15]:
+            print(f"   {h['ratio']:.3f} {h['name']} ({h['developer']})")
+        return
+    if args.rejudge_pending:
+        from collections import Counter as _Counter
+        with get_connection() as conn:
+            items = rejudge_pending(conn, args.dry_run)
+        counts = _Counter((i["status"], i["reason"]) for i in items)
+        print(f"검수 대기 {len(items)}개 {'(dry-run: 안 바꿈)' if args.dry_run else ''}")
+        for (status, reason), n in counts.most_common():
+            print(f"  {'승인' if status == 'ok' else '보류'} · {reason}: {n}")
+            for item in [i for i in items if (i["status"], i["reason"]) == (status, reason)][:4]:
+                print(f"      {item['name']} ({item['developer']}) ↔ {'; '.join(item['similar'][:2])}")
+        return
     if args.recheck_pending:
         with get_connection() as conn:
             for item in recheck_pending(conn, args.dry_run):
@@ -1031,7 +1247,9 @@ def main(argv=None):
     console = logging.StreamHandler()
     console.setFormatter(logging.Formatter("%(message)s"))
     log.addHandler(console)
-    report = run_sync(limit=args.limit, new_limit=args.new_limit)
+    report = run_sync(limit=args.limit, new_limit=args.new_limit, genre=args.genre_charts,
+                      refresh_limit=None if args.refresh_all else REFRESH_PER_RUN,
+                      genre_limit=args.genre_limit or None)
     if report.get("notes"):
         print(f"\n확인할 것 {len(report['notes'])}건 → logs/sync_{date.today():%Y%m%d}.log")
 

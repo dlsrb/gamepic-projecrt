@@ -29,3 +29,4 @@ data/c17_check.json
 # C18 페르소나 시뮬 결과 (커밋 안 함, docs/persona_report.md·docs/sim_personas.csv만 올림)
 data/*persona*
 data/sim_c18base*
+data/c19_*.json

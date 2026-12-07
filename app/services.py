@@ -7,15 +7,17 @@ import math
 import random
 import re
 import sqlite3
+import threading
 
 from app import config
+from app.db import catalog_key
 from app.reco import repository as repo
 from app.reco.reco_config import (
     CHECKED_MIN_CANDIDATES, EXPLORE_POOL, EXPLORE_RATIO, FILL_SCORE_STEP, HOME_HIGH_MIN_COUNT, HOME_LOW_MATCH, HOME_MIN_MATCH, HOME_MIN_TAGS, HOME_TAG_SOURCES,
     HOME_UNCHECKED_MIN_INSTALLS, HOME_UNCHECKED_MIN_RATINGS,
 )
 from app.reco.recommender import (
-    FEATURE_FIELDS, UserProfile, build_profile, game_features, label_of, match_percent, passes_filter, reasons,
+    FEATURE_FIELDS, FEATURES_KEY, UserProfile, build_profile, game_features, label_of, match_percent, passes_filter, reasons,
     recommend, score, set_best_score,
 )
 
@@ -24,14 +26,86 @@ GAME_DETAIL_COLUMNS = ("developer", "tier", "description", "thumbnail_url", "vid
 
 
 # ---------- 게임 ----------
+# C19-a: 게임 목록·태그·games 행은 프로세스 안에 캐시. 키 = (DB 파일, catalog_meta.token, version)
+# games·game_tags·tags가 바뀌면 트리거가 version을 올려 다음 요청에서 다시 읽음 (다른 프로세스가 바꿔도 같음).
+# 캐시한 게임 dict·행은 여러 요청이 같이 쓰므로 읽기만 (바꾸면 안 됨). 사용자별 계산(취향 점수·배지)은 요청마다
+CATALOG_CACHE_SIZE = 4                 # DB 여러 개(테스트 등)를 번갈아 써도 메모리가 늘지 않게
+_catalog_cache: dict[tuple, "CatalogData"] = {}
+_catalog_lock = threading.Lock()
+
+
+class CatalogData:
+    def __init__(self, conn: sqlite3.Connection):
+        self.games = repo.load_games(conn)
+        for g in self.games:   # 태그 목록을 한 번만 만들어 둠 (점수 계산이 게임마다 여러 번 쓰던 것)
+            g[FEATURES_KEY] = tuple(game_features(g))
+        self.by_id = {g["id"]: g for g in self.games}
+        self.rows = {row["id"]: row for row in conn.execute("SELECT * FROM games")}
+        self._text = None
+        self._collab = None
+
+    @property
+    def text(self) -> dict[str, str]:
+        """검색용 글 (C19-c): 전체 설명(search_text)·짧은 설명·개발사, 소문자. 화면엔 안 나감. 버전마다 한 번"""
+        if self._text is None:
+            self._text = {gid: " ".join(str(row[k] or "") for k in ("search_text", "description", "developer")
+                                        if k in row.keys()).lower()
+                          for gid, row in self.rows.items()}
+        return self._text
+
+    @property
+    def collab(self) -> set[str]:
+        """"콜라보" 배지 (C19-c·e): 설명에 콜라보·콜라보레이션·collaboration, 또는 원작 종류 + "원작". 제외 목록은 뺌"""
+        if self._collab is None:
+            from app.reco.reco_config import (
+                COLLAB_EXCLUDE_IDS, COLLAB_KEYWORDS, COLLAB_SOURCE_PATTERN, COLLAB_SOURCE_WORD, COLLAB_WORDS_CASE,
+            )
+            source = re.compile(COLLAB_SOURCE_PATTERN)
+            case = re.compile(r"(?<![A-Za-z])(" + "|".join(COLLAB_WORDS_CASE) + r")(?![A-Za-z])") if COLLAB_WORDS_CASE else None
+            self._collab = set()
+            for gid, row in self.rows.items():
+                raw = " ".join(str(row[k] or "") for k in ("search_text", "description") if k in row.keys())
+                if gid in COLLAB_EXCLUDE_IDS:
+                    continue
+                if (any(k in raw.lower() for k in COLLAB_KEYWORDS) or (case and case.search(raw))
+                        or (COLLAB_SOURCE_WORD in raw and source.search(raw))):
+                    self._collab.add(gid)
+        return self._collab
+
+
+def catalog_data(conn: sqlite3.Connection) -> CatalogData:
+    key = catalog_key(conn)
+    if key is None:
+        return CatalogData(conn)
+    with _catalog_lock:
+        data = _catalog_cache.get(key)
+        if data is not None:
+            return data
+    data = CatalogData(conn)   # 잠금 밖에서 읽음 (다른 요청을 막지 않게). 같이 읽어도 결과는 같음
+    with _catalog_lock:
+        for old in [k for k in _catalog_cache if k[:2] == key[:2] and k != key]:
+            del _catalog_cache[old]           # 같은 DB의 예전 버전은 버림
+        while len(_catalog_cache) >= CATALOG_CACHE_SIZE:
+            del _catalog_cache[next(iter(_catalog_cache))]
+        _catalog_cache[key] = data
+    return data
+
+
+def clear_catalog_cache() -> None:
+    with _catalog_lock:
+        _catalog_cache.clear()
+    from app.reco import survey_map
+    survey_map.clear_engine_cache()
+
+
 class Catalog:
-    """요청 하나 동안 쓰는 게임 목록 (태그 포함) + games 테이블의 나머지 컬럼."""
+    """요청 하나 동안 쓰는 게임 목록 (태그 포함) + games 테이블의 나머지 컬럼. 목록은 캐시(catalog_data), 배지는 요청마다"""
 
     def __init__(self, conn: sqlite3.Connection):
         self.conn = conn
-        self.games = repo.load_games(conn)
-        self.by_id = {g["id"]: g for g in self.games}
-        self.rows = {row["id"]: row for row in conn.execute("SELECT * FROM games")}
+        data = catalog_data(conn)
+        self.data = data
+        self.games, self.by_id, self.rows = data.games, data.by_id, data.rows
 
     def get(self, game_id: str) -> dict | None:
         return self.by_id.get(game_id)
@@ -252,7 +326,8 @@ def match_feed(conn: sqlite3.Connection, user: sqlite3.Row, catalog: Catalog, k:
 # ---------- 홈 "설문 맞춤 추천" · "새로 발견하기" (C17) ----------
 def home_trusted(row) -> bool:
     """홈 맞춤 칸에 넣을 만큼 태그를 믿을 수 있는 게임 (C17): 태그 검수(human·ai), 또는 미검수라도 많이 알려진 게임
-    (설치 수 HOME_UNCHECKED_MIN_INSTALLS 이상 또는 별점 수 HOME_UNCHECKED_MIN_RATINGS 이상). 태그 수 조건은 home_eligible에서"""
+    (설치 수 HOME_UNCHECKED_MIN_INSTALLS 이상 또는 별점 수 HOME_UNCHECKED_MIN_RATINGS 이상). 태그 수 조건은 home_eligible에서.
+    C19-e에서 "store 출처 + 태그 5개" 조건을 더했다가 0장 사용자만 늘고 품질은 그대로여서 되돌림"""
     return (row["tag_source"] in HOME_TAG_SOURCES
             or (row["installs"] or 0) >= HOME_UNCHECKED_MIN_INSTALLS
             or (row["store_rating_count"] or 0) >= HOME_UNCHECKED_MIN_RATINGS)
@@ -278,10 +353,10 @@ def home_threshold(catalog: Catalog, profile: UserProfile) -> tuple[int, list[di
 
 
 def home_match(conn: sqlite3.Connection, user: sqlite3.Row, catalog: Catalog,
-               k: int) -> tuple[list[dict], int, int]:
+               k: int, profile: UserProfile | None = None) -> tuple[list[dict], int, int]:
     """(카드, 기준을 넘는 게임 수, 쓴 기준 %). 80/60 기준(home_threshold) — 탐색·대체 동작·미검수 채우기 없음,
     모자라면 모자란 대로 (C17). 순서: 엔진 점수 순 (random 그룹은 지금처럼 무작위)"""
-    profile = profile_for(conn, user, catalog)
+    profile = profile or profile_for(conn, user, catalog)
     threshold, passed = home_threshold(catalog, profile)
     if user["exp_group"] == "random":
         picked = random.sample(passed, min(k, len(passed)))
@@ -292,10 +367,10 @@ def home_match(conn: sqlite3.Connection, user: sqlite3.Row, catalog: Catalog,
 
 
 def discover_feed(conn: sqlite3.Connection, user: sqlite3.Row, catalog: Catalog, k: int,
-                  skip: set[str] = frozenset()) -> list[dict]:
+                  skip: set[str] = frozenset(), profile: UserProfile | None = None) -> list[dict]:
     """"새로 발견하기" (C17-4, 전 탐색 칸): 인디·신작 게임 중 후보 거르기(이미 본 게임·장르·비선호와 연관 태그) 통과,
     점수가 양수인 것의 상위 EXPLORE_POOL개 안에서 무작위 k개. 홈 맞춤 칸에 나온 게임(skip)은 뺌. 취향 %는 안 보냄"""
-    profile = profile_for(conn, user, catalog)
+    profile = profile or profile_for(conn, user, catalog)
 
     def fresh(game: dict) -> bool:
         return bool(game["indie"]) or bool({"신작", "인디"} & set(catalog.badges.of(game["id"])))

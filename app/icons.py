@@ -14,12 +14,35 @@ from app.db import get_connection
 
 ICON_PREFIX = "/static/img/games/"
 IMAGE_SIGNATURES = (b"\x89PNG", b"\xff\xd8\xff", b"RIFF")
+ICON_SIZE = 96          # C19-b: 카드에 보이는 크기(최대 약 120px)의 1배~ 근처, 디스크·전송 절약
+ICON_EXT = ".webp"
+ICON_QUALITY = 80
+
+
+def to_webp(content: bytes, size: int = ICON_SIZE) -> bytes:
+    """스토어에서 받은 아이콘(PNG·JPEG·WebP) → size×size WebP (C19-b). 이미지가 아니면 ValueError"""
+    from io import BytesIO
+
+    from PIL import Image
+
+    if not content.startswith(IMAGE_SIGNATURES):
+        raise ValueError("이미지가 아닌 응답")
+    with Image.open(BytesIO(content)) as image:
+        image = image.convert("RGBA")
+        image.thumbnail((size, size), Image.Resampling.LANCZOS)
+        out = BytesIO()
+        image.save(out, "WEBP", quality=ICON_QUALITY, method=6)
+    return out.getvalue()
+
+
+def icon_url_for(game_id: str) -> str:
+    return f"{ICON_PREFIX}{game_id}{ICON_EXT}"
 
 log = logging.getLogger("uvicorn.error")
 
 
 def icon_path(game_id: str):
-    return config.STATIC_DIR / "img" / "games" / f"{game_id}.png"
+    return config.STATIC_DIR / "img" / "games" / f"{game_id}{ICON_EXT}"
 
 
 def missing_icons(conn) -> list[dict]:
@@ -27,7 +50,7 @@ def missing_icons(conn) -> list[dict]:
     rows = conn.execute("SELECT id, android_id, ios_id, thumbnail_url FROM games "
                         "WHERE thumbnail_url LIKE ? ORDER BY rowid", (ICON_PREFIX + "%",)).fetchall()
     return [{"id": r["id"], "android_id": r["android_id"], "ios_id": r["ios_id"]}
-            for r in rows if r["thumbnail_url"] == f"{ICON_PREFIX}{r['id']}.png" and not icon_path(r["id"]).exists()]
+            for r in rows if r["thumbnail_url"] == icon_url_for(r["id"]) and not icon_path(r["id"]).exists()]
 
 
 def icon_url(client, game: dict) -> str | None:
@@ -59,9 +82,7 @@ def refill(client=None, db_path=None) -> dict:
             url = icon_url(client, game)
             if not url:
                 raise ValueError("스토어에 아이콘 없음")
-            content = client.image(url)
-            if not content.startswith(IMAGE_SIGNATURES):
-                raise ValueError("이미지가 아닌 응답")
+            content = to_webp(client.image(url))   # C19-b: 96px WebP
             path = icon_path(game["id"])
             path.parent.mkdir(parents=True, exist_ok=True)
             tmp = path.with_suffix(".part")
@@ -95,3 +116,28 @@ def start_refill_thread() -> threading.Thread | None:
     thread = threading.Thread(target=work, name="icon-refill", daemon=True)
     thread.start()
     return thread
+
+
+def convert_existing(conn, folder=None) -> dict:
+    """C19-b: 예전 PNG 아이콘(/static/img/games/{id}.png)을 96px WebP로 바꾸고 DB 주소도 바꿈. PNG는 지움.
+    {converted, failed, png_bytes, webp_bytes}"""
+    folder = folder or (config.STATIC_DIR / "img" / "games")
+    report = {"converted": 0, "failed": [], "png_bytes": 0, "webp_bytes": 0}
+    rows = conn.execute("SELECT id, thumbnail_url FROM games WHERE thumbnail_url LIKE ?", (ICON_PREFIX + "%.png",)).fetchall()
+    for row in rows:
+        png = folder / f"{row['id']}.png"
+        webp = folder / f"{row['id']}{ICON_EXT}"
+        try:
+            if png.exists():
+                data = png.read_bytes()
+                out = to_webp(data)
+                webp.write_bytes(out)
+                report["png_bytes"] += len(data)
+                report["webp_bytes"] += len(out)
+                png.unlink()
+            conn.execute("UPDATE games SET thumbnail_url = ? WHERE id = ?", (icon_url_for(row["id"]), row["id"]))
+            report["converted"] += 1
+        except Exception as error:  # noqa: BLE001 - 하나 실패해도 계속 (그 게임은 PNG 그대로)
+            report["failed"].append(f"{row['id']}: {error}")
+    conn.commit()
+    return report

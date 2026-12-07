@@ -10,7 +10,7 @@ Replit 배포는 다시 배포할 때마다 파일이 초기화된다 → SQLite
 - gamepick-before-restore-….db    scripts/backup_db.py --restore 직전의 latest
 - gamepick-restore-pending        --restore 표시. 있으면 그 latest로 복원해서 켜진 서버만 latest를 올리고(첫 백업 때 표시를 지움),
                                   그 전부터 켜져 있던 서버는 latest를 덮어쓰지 않음
-- icons/{game_id}.png             게임 아이콘 (스토어에서 받은 것을 묶어 둠)
+- icons/{game_id}.webp            게임 아이콘 (스토어에서 받은 것을 96px WebP로, C19-b. 예전 .png도 그대로)
 
 서버가 켜질 때: DB 파일이 없으면 latest 복원 → 없으면 data/seed.db. 이미 있으면 건드리지 않음. 그다음 표 구조를 최신으로.
 아이콘은 별도 스레드: Object Storage에서 먼저 받고 → 그래도 없는 것만 스토어에서 (app/icons.py) → 새로 받은 것은 올림.
@@ -234,7 +234,7 @@ def restore_icons(storage) -> int:
     count = 0
     for name in storage.names(ICON_PREFIX):
         filename = name[len(ICON_PREFIX):]
-        if not re.fullmatch(r"[A-Za-z0-9_-]{1,40}\.png", filename):
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,40}\.(png|webp)", filename):   # C19-b: WebP 아이콘도
             continue
         path = icon_dir() / filename
         if path.exists():
@@ -253,7 +253,7 @@ def upload_icons(storage, already: set[str]) -> int:
     folder = icon_dir()
     if not folder.exists():
         return 0
-    for path in sorted(folder.glob("*.png")):
+    for path in sorted([*folder.glob("*.png"), *folder.glob("*.webp")]):
         name = ICON_PREFIX + path.name
         if name not in already:
             storage.upload(name, path)

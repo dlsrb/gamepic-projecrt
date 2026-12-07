@@ -22,7 +22,17 @@ from app.security import limiter  # noqa: E402
 from scripts import init_db  # noqa: E402
 from scripts import sync_store as sync  # noqa: E402
 
-PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 20
+def _real_png() -> bytes:
+    """작은 진짜 PNG (C19-b 아이콘 WebP 변환 테스트용)"""
+    from io import BytesIO
+
+    from PIL import Image
+    out = BytesIO()
+    Image.new("RGBA", (256, 256), (200, 100, 50, 255)).save(out, "PNG")
+    return out.getvalue()
+
+
+PNG = _real_png()
 TODAY = date.today()
 
 
@@ -30,8 +40,10 @@ def play_date(d: date) -> str:
     return f"{d.year}. {d.month}. {d.day}."
 
 
-def ios_app(track_id, name, developer, bundle, genres, price=0.0, ratings=300, released=None, genre_id=6014):
+def ios_app(track_id, name, developer, bundle, genres, price=0.0, ratings=300, released=None, genre_id=6014,
+            languages=("KO", "EN")):
     return {"trackId": int(track_id), "trackName": name, "artistName": developer, "bundleId": bundle,
+            "languageCodesISO2A": list(languages),
             "primaryGenreId": genre_id, "genreIds": [str(genre_id)],
             "genres": ["게임", *genres], "price": price, "averageUserRating": 4.5, "userRatingCount": ratings,
             "releaseDate": f"{released or TODAY - timedelta(days=5)}T07:00:00Z",
@@ -172,8 +184,9 @@ class SyncTest(SyncTestCase):
         self.assertEqual((hero["chart_rank_android"], hero["chart_rank_ios"]), (1, 1))
         self.assertEqual(hero["release_date"], (TODAY - timedelta(days=10)).isoformat())  # 두 스토어 중 이른 날
         self.assertEqual((hero["installs"], hero["store_rating"]), (1_000_000, 4.51))
-        self.assertEqual(hero["thumbnail_url"], f"/static/img/games/{hero['id']}.png")
-        self.assertTrue((Path(self.tmp.name) / "games" / f"{hero['id']}.png").exists())
+        self.assertEqual(hero["thumbnail_url"], f"/static/img/games/{hero['id']}.webp")   # C19-b: 96px WebP
+        icon = (Path(self.tmp.name) / "games" / f"{hero['id']}.webp").read_bytes()
+        self.assertTrue(icon.startswith(b"RIFF") and icon[8:12] == b"WEBP")
         self.assertEqual(self.tags(hero["id"]), {(t, 1) for t in (
             "genre:RPG", "subgenre:방치형RPG", "play:자동전투", "mood:판타지", "bm:무료+과금", "bm:광고")})
         self.assertEqual(report["failed"], 0)

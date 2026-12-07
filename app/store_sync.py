@@ -31,7 +31,7 @@ def due(now: datetime | None = None) -> bool:
 def run_once() -> None:
     from scripts.sync_store import run_sync
 
-    report = run_sync()
+    report = run_sync(genre="auto")   # C19-b: 인기 차트·신작은 매일, 장르별 차트는 주 1회
     log.info("스토어 자동 수집: %s", {k: v for k, v in report.items() if k != "notes"})
 
 

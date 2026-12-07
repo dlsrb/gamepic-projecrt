@@ -1,0 +1,82 @@
+{
+ "note": "C19-c 별칭 사전: IP·캐릭터·원작 이름 → 게임 id. 검색어가 별칭과 같거나 별칭 안에 들어 있으면(2글자 이상) 이름 다음 순서로 찾음. 처음 초안은 설명에 원작·콜라보가 나오는 게임에서 만듦 (PROJECT.md 결과 (C19)에 목록, 본인 확인용)",
+ "aliases": {
+  "치이카와": [
+   "co-applibot-chiikawapocketgl"
+  ],
+  "먼작귀": [
+   "co-applibot-chiikawapocketgl"
+  ],
+  "chiikawa": [
+   "co-applibot-chiikawapocketgl"
+  ],
+  "화산귀환": [
+   "zjcs-android-kr"
+  ],
+  "듄": [
+   "ios-1552206075"
+  ],
+  "원피스": [
+   "bandainamcoent-op_restaurant"
+  ],
+  "테일즈위버": [
+   "maplem"
+  ],
+  "주술회전": [
+   "nexon-devcat-mm"
+  ],
+  "울트라맨": [
+   "qookkagames-szgd-gp-kr"
+  ],
+  "나루토": [
+   "dts-freefireth"
+  ],
+  "naruto": [
+   "dts-freefireth"
+  ],
+  "우주의 기사": [
+   "zlongame-kr-langrisser"
+  ],
+  "카이지": [
+   "riichicity-happywoods"
+  ],
+  "일곱 개의 대죄": [
+   "netmarble-nanakr",
+   "netmarble-nanaori",
+   "boltrend-cloudia-kr"
+  ],
+  "칠대죄": [
+   "netmarble-nanakr",
+   "netmarble-nanaori",
+   "boltrend-cloudia-kr"
+  ],
+  "나의 히어로 아카데미아": [
+   "linecorp-LGRGS"
+  ],
+  "히로아카": [
+   "linecorp-LGRGS"
+  ],
+  "나혼자 탑에서 농사": [
+   "studiolico-woodenstick"
+  ],
+  "나탑농": [
+   "studiolico-woodenstick"
+  ],
+  "신룡전설 용자": [
+   "mskst-zzesz"
+  ],
+  "유희왕": [
+   "konami-masterduel"
+  ],
+  "미르의 전설": [
+   "lycq-kr-and",
+   "xy-zlya",
+   "bounty-zlya",
+   "bountyred-zlya"
+  ],
+  "나혼렙": [
+   "netmarble-sololv"
+  ]
+ },
+ "note_c19e": "12/7 확인: 테카맨 삭제(설명에 근거 없음), 유희왕에서 Neuron(서포트 앱, 숨김) 뺌, 나혼렙 추가"
+}
