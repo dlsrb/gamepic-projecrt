@@ -356,7 +356,7 @@ flowchart TD
 - 배포 사이트와 분리 (`mcp_server/`, `requirements-mcp.txt`는 배포 묶음에서 제외)
 - 시연: Claude 데스크톱에 연결 → "힐링되는 퍼즐인데 광고 적은 거 추천해줘" → `recommend_games(likes=["퍼즐","힐링"], dislikes=["광고"])` → 캔디크러시 사가, 로얄 매치, 모뉴먼트 밸리 … (근거 태그와 함께)
 
-> 시연 영상: (YouTube 링크 추가 예정)
+> 시연 영상: https://youtube.com/shorts/y7-3aUzZdxA
 
 ### 2.9 보안과 개인정보
 
